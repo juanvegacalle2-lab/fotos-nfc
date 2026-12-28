@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Visor de Contenido</title>
+  <title>Visor de Fotos y Vídeos</title>
   <style>
     * {
       margin: 0;
@@ -15,17 +15,34 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: sans-serif;
+      color: #888;
+    }
+    img {
+      max-width: 100%;
+      max-height: 100vh;
+      object-fit: contain;
+      display: none;
     }
     iframe {
       width: 100%;
       height: 100vh;
       border: none;
+      display: none;
+    }
+    #cargando {
+      font-size: 16px;
     }
   </style>
 </head>
 <body>
 
-  <iframe id="visor" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+  <div id="cargando">Cargando...</div>
+  <img id="mi-imagen" alt="Foto">
+  <iframe id="mi-video" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
 
   <script>
     const urls = [
@@ -85,7 +102,30 @@
     localStorage.setItem(STORAGE_KEY, JSON.stringify(pendientes));
 
     const fileId = urls[archivoSeleccionado].split('/d/')[1].split('/')[0];
-    document.getElementById('visor').src = "https://drive.google.com/file/d/" + fileId + "/preview";
+
+    // URL de foto en máxima resolución sin comprimir (=s0)
+    const imgUrl = "https://lh3.googleusercontent.com/d/" + fileId + "=s0";
+    // URL de reproductor incrustado para vídeos
+    const videoPreviewUrl = "https://drive.google.com/file/d/" + fileId + "/preview";
+
+    const imgElement = document.getElementById('mi-imagen');
+    const videoElement = document.getElementById('mi-video');
+    const cargandoDiv = document.getElementById('cargando');
+
+    const testImage = new Image();
+    testImage.onload = function() {
+      // Si carga como imagen, es una FOTO: se muestra en calidad original
+      cargandoDiv.style.display = 'none';
+      imgElement.src = imgUrl;
+      imgElement.style.display = 'block';
+    };
+    testImage.onerror = function() {
+      // Si falla como imagen, es un VÍDEO: se abre en el reproductor integrado
+      cargandoDiv.style.display = 'none';
+      videoElement.src = videoPreviewUrl;
+      videoElement.style.display = 'block';
+    };
+    testImage.src = imgUrl;
   </script>
 </body>
 </html>
