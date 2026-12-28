@@ -3,25 +3,62 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Visor de Fotos y Vídeos</title>
+  <title>Para ti</title>
   <style>
     * {
       margin: 0;
       padding: 0;
       box-sizing: border-box;
-      background-color: #000;
     }
     body, html {
       width: 100%;
       height: 100%;
+      background-color: #000000;
       overflow: hidden;
       display: flex;
       justify-content: center;
       align-items: center;
-      font-family: sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
       color: #888;
     }
-    img {
+
+    /* Pantalla inicial con el corazón blanco */
+    #pantalla-corazon {
+      position: fixed;
+      inset: 0;
+      background-color: #000000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 50;
+      transition: opacity 0.4s ease;
+    }
+    #btn-corazon {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 24px;
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+      animation: latido 1.6s infinite ease-in-out;
+    }
+    #btn-corazon:active {
+      transform: scale(0.9);
+    }
+    #btn-corazon svg {
+      width: 84px;
+      height: 84px;
+      fill: #ffffff;
+      display: block;
+    }
+
+    @keyframes latido {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    /* Visor multimedia */
+    img, video {
       max-width: 100%;
       max-height: 100vh;
       object-fit: contain;
@@ -35,14 +72,43 @@
     }
     #cargando {
       font-size: 16px;
+      display: none;
+    }
+    #btn-sonido {
+      display: none;
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(20, 20, 20, 0.8);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 15px;
+      cursor: pointer;
+      z-index: 10;
+      backdrop-filter: blur(6px);
     }
   </style>
 </head>
 <body>
 
+  <!-- Pantalla inicial -->
+  <div id="pantalla-corazon">
+    <button id="btn-corazon" aria-label="Abrir sorpresa">
+      <svg viewBox="0 0 24 24">
+        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Contenido -->
   <div id="cargando">Cargando...</div>
   <img id="mi-imagen" alt="Foto">
-  <iframe id="mi-video" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+  <video id="mi-video" loop playsinline controls></video>
+  <iframe id="mi-iframe" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+  <button id="btn-sonido">🔊 Silenciar</button>
 
   <script>
     const urls = [
@@ -101,31 +167,79 @@
     pendientes.splice(posAleatoria, 1);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(pendientes));
 
-    const fileId = urls[archivoSeleccionado].split('/d/')[1].split('/')[0];
+    const urlOriginal = urls[archivoSeleccionado];
+    const fileId = urlOriginal.split('/d/')[1].split('/')[0];
 
-    // URL de foto en máxima resolución sin comprimir (=s0)
+    const videoDirectUrl = "https://drive.google.com/uc?export=download&id=" + fileId;
     const imgUrl = "https://lh3.googleusercontent.com/d/" + fileId + "=s0";
-    // URL de reproductor incrustado para vídeos
-    const videoPreviewUrl = "https://drive.google.com/file/d/" + fileId + "/preview";
+    const iframePreviewUrl = "https://drive.google.com/file/d/" + fileId + "/preview";
 
+    const pantallaCorazon = document.getElementById('pantalla-corazon');
+    const btnCorazon = document.getElementById('btn-corazon');
     const imgElement = document.getElementById('mi-imagen');
     const videoElement = document.getElementById('mi-video');
+    const iframeElement = document.getElementById('mi-iframe');
     const cargandoDiv = document.getElementById('cargando');
+    const btnSonido = document.getElementById('btn-sonido');
 
-    const testImage = new Image();
-    testImage.onload = function() {
-      // Si carga como imagen, es una FOTO: se muestra en calidad original
-      cargandoDiv.style.display = 'none';
-      imgElement.src = imgUrl;
-      imgElement.style.display = 'block';
+    let tipoContenido = 'cargando'; // 'video', 'imagen', 'iframe'
+    let abierto = false;
+
+    btnSonido.addEventListener('click', () => {
+      videoElement.muted = !videoElement.muted;
+      btnSonido.textContent = videoElement.muted ? '🔇 Activar sonido' : '🔊 Silenciar';
+    });
+
+    // Precarga en segundo plano mientras el usuario ve el corazón
+    videoElement.onloadeddata = function() {
+      tipoContenido = 'video';
+      if (abierto) mostrarContenido();
     };
-    testImage.onerror = function() {
-      // Si falla como imagen, es un VÍDEO: se abre en el reproductor integrado
-      cargandoDiv.style.display = 'none';
-      videoElement.src = videoPreviewUrl;
-      videoElement.style.display = 'block';
+
+    videoElement.onerror = function() {
+      if (urlOriginal.includes('#video')) {
+        tipoContenido = 'iframe';
+        iframeElement.src = iframePreviewUrl;
+      } else {
+        tipoContenido = 'imagen';
+        imgElement.src = imgUrl;
+      }
+      if (abierto) mostrarContenido();
     };
-    testImage.src = imgUrl;
+
+    videoElement.src = videoDirectUrl;
+
+    function mostrarContenido() {
+      cargandoDiv.style.display = 'none';
+
+      if (tipoContenido === 'video') {
+        videoElement.style.display = 'block';
+        btnSonido.style.display = 'block';
+        videoElement.muted = false;
+        videoElement.play().catch(() => {
+          // Si algún dispositivo bloquea el audio, lo reproduce silenciado
+          videoElement.muted = true;
+          btnSonido.textContent = '🔇 Activar sonido';
+          videoElement.play();
+        });
+      } else if (tipoContenido === 'iframe') {
+        iframeElement.style.display = 'block';
+      } else if (tipoContenido === 'imagen') {
+        imgElement.style.display = 'block';
+      } else {
+        cargandoDiv.style.display = 'block';
+      }
+    }
+
+    // Acción al tocar el corazón blanco
+    btnCorazon.addEventListener('click', () => {
+      abierto = true;
+      pantallaCorazon.style.opacity = '0';
+      setTimeout(() => {
+        pantallaCorazon.style.display = 'none';
+      }, 400);
+      mostrarContenido();
+    });
   </script>
 </body>
 </html>
