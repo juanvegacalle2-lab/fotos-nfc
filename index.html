@@ -22,7 +22,7 @@
       color: #888;
     }
 
-    /* Pantalla inicial con la foto de portada */
+    /* Pantalla inicial */
     #pantalla-corazon {
       position: fixed;
       inset: 0;
@@ -34,7 +34,6 @@
       transition: opacity 0.4s ease;
     }
 
-    /* Contenedor ajustado al tamaño real de la imagen para no desfasar el botón */
     #contenedor-portada {
       position: relative;
       display: inline-flex;
@@ -54,67 +53,7 @@
       -webkit-user-select: none;
     }
 
-    /* Área táctil situada exactamente sobre el corazón de la esquina inferior derecha */
+    /* Botón situado exactamente sobre el corazón de la foto */
     #btn-corazon {
       position: absolute;
-      left: 86%;
-      top: 84.5%;
-      transform: translate(-50%, -50%);
-      width: 24%;
-      aspect-ratio: 1 / 1;
-      background: radial-gradient(circle, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0) 70%);
-      border: none;
-      border-radius: 50%;
-      cursor: pointer;
-      outline: none;
-      -webkit-tap-highlight-color: transparent;
-      animation: pulso 1.8s infinite ease-in-out;
-    }
-
-    #btn-corazon:active {
-      transform: translate(-50%, -50%) scale(0.9);
-    }
-
-    @keyframes pulso {
-      0%, 100% {
-        transform: translate(-50%, -50%) scale(0.95);
-        opacity: 0.7;
-      }
-      50% {
-        transform: translate(-50%, -50%) scale(1.15);
-        opacity: 1;
-      }
-    }
-
-    /* Visor multimedia */
-    #mi-imagen, #mi-video {
-      max-width: 100%;
-      max-height: 100vh;
-      object-fit: contain;
-      display: none;
-    }
-    #cargando {
-      font-size: 16px;
-      display: none;
-    }
-    #btn-sonido {
-      display: none;
-      position: fixed;
-      bottom: 28px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(20, 20, 20, 0.8);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      padding: 10px 20px;
-      border-radius: 999px;
-      font-size: 15px;
-      cursor: pointer;
-      z-index: 10;
-      backdrop-filter: blur(6px);
-    }
-  </style>
-</head>
-<body>
-
-  <!-- Pantalla inicial con tu foto
+      
