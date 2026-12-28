@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
   <title>Para ti</title>
   <style>
     * {
@@ -22,7 +23,7 @@
       color: #888;
     }
 
-    /* Pantalla inicial con el corazón blanco latiendo */
+    /* Pantalla inicial con la foto de fondo */
     #pantalla-corazon {
       position: fixed;
       inset: 0;
@@ -33,28 +34,76 @@
       z-index: 50;
       transition: opacity 0.4s ease;
     }
-    #btn-corazon {
-      background: none;
-      border: none;
-      cursor: pointer;
-      padding: 24px;
-      outline: none;
-      -webkit-tap-highlight-color: transparent;
-      animation: latido 1.6s infinite ease-in-out;
-    }
-    #btn-corazon:active {
-      transform: scale(0.9);
-    }
-    #btn-corazon svg {
-      width: 84px;
-      height: 84px;
-      fill: #ffffff;
-      display: block;
+
+    /* Contenedor ajustado al tamaño exacto de la foto para que el corazón no se desplace */
+    #contenedor-portada {
+      position: relative;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      max-width: 100vw;
+      max-height: 100vh;
     }
 
-    @keyframes latido {
+    #img-portada {
+      display: block;
+      max-width: 100vw;
+      max-height: 100vh;
+      width: auto;
+      height: auto;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Corazón blanco interactivo superpuesto y ligeramente más grande para tapar el de la foto */
+    #btn-corazon {
+      position: absolute;
+      left: 86%;
+      top: 84.5%;
+      transform: translate(-50%, -50%);
+      width: 25.5%;
+      aspect-ratio: 1 / 1;
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      animation: latido-superpuesto 1.6s infinite ease-in-out;
+    }
+
+    #btn-corazon:active {
+      transform: translate(-50%, -50%) scale(0.92);
+    }
+
+    #btn-corazon svg {
+      width: 100%;
+      height: 100%;
+      fill: #ffffff;
+      display: block;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.2));
+    }
+
+    /* Respaldo centrado por si la foto de fondo tarda en cargar */
+    #contenedor-portada.sin-foto #btn-corazon {
+      position: static;
+      transform: none;
+      width: 84px;
+      height: 84px;
+      animation: latido-centro 1.6s infinite ease-in-out;
+    }
+
+    @keyframes latido-superpuesto {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); }
+      50% { transform: translate(-50%, -50%) scale(1.12); }
+    }
+
+    @keyframes latido-centro {
       0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.1); }
+      50% { transform: scale(1.12); }
     }
 
     /* Visor de fotos y vídeos */
@@ -87,11 +136,14 @@
 
   <!-- Pantalla inicial -->
   <div id="pantalla-corazon">
-    <button id="btn-corazon" aria-label="Abrir sorpresa">
-      <svg viewBox="0 0 24 24">
-        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-      </svg>
-    </button>
+    <div id="contenedor-portada">
+      <img id="img-portada" referrerpolicy="no-referrer" alt="Portada">
+      <button id="btn-corazon" aria-label="Abrir sorpresa">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+      </button>
+    </div>
   </div>
 
   <!-- Contenido -->
@@ -101,7 +153,10 @@
   <video id="detector-video" muted playsinline webkit-playsinline preload="metadata"></video>
 
   <script>
-    // Si algún enlace es un VÍDEO, añádele #video al final (ej: ...drivesdk#video)
+    // Enlace de tu imagen de portada en Google Drive (debe estar como "Cualquier persona con el enlace")
+    const PORTADA_DRIVE = "https://drive.google.com/file/d/1ySOKQjEi8xhzTVyNDaFFiRWu-AaELA1l/view?usp=drive_link";
+
+    // PEGA AQUÍ TU LISTA CON TUS #video YA MARCADOS:
     const urls = [
       "https://drive.google.com/file/d/15TWaXR_g1xqtusRXHwi6zZi8eIi1m6FA/view?usp=drivesdk",
       "https://drive.google.com/file/d/1R3f2ZWox8_Iy69fU3PPXoDLQO4umMANA/view?usp=drivesdk",
@@ -117,7 +172,7 @@
       "https://drive.google.com/file/d/1jyYtUYBDfI_ThR49WGlqo8VCT7gAajAy/view?usp=drivesdk",
       "https://drive.google.com/file/d/1ivx_NuOJjgMJNZgufodfPen78Zlr_RYI/view?usp=drivesdk",
       "https://drive.google.com/file/d/1kUetap3HaPG_wdNdTWTCdPoSUSsZY994/view?usp=drivesdk",
-      "https://drive.google.com/file/d/1YKJXDq47cVD6CkFPF3tqMsfQ9eOeHK1o/view?usp=drivesdk#video",
+      "https://drive.google.com/file/d/1YKJXDq47cVD6CkFPF3tqMsfQ9eOeHK1o/view?usp=drivesdk",
       "https://drive.google.com/file/d/1Fo59ucA300TimFCRHdFJqm4dYHX3T7oa/view?usp=drivesdk",
       "https://drive.google.com/file/d/1sXA3GoCMAf0hBN3wfIZE0TCNKxaRJqIY/view?usp=drivesdk",
       "https://drive.google.com/file/d/1bNNqleWcOje0YF7de9DwqdrUzJf1M2sR/view?usp=drivesdk",
@@ -127,24 +182,55 @@
       "https://drive.google.com/file/d/1pRfjrKyi1aJLcU608dNhK-vlX3MIvWir/view?usp=drivesdk",
       "https://drive.google.com/file/d/1HXzJZJddJgIev3YTLYgY5wD39kf4_bna/view?usp=drivesdk",
       "https://drive.google.com/file/d/1ntARvAeelT4UDGmAZdzVjXniMTte5GMP/view?usp=drivesdk",
-      "https://drive.google.com/file/d/1k2oQIgjqAFr5kCfcesma7wWd5UpYfMEP/view?usp=drivesdk#video",
-      "https://drive.google.com/file/d/1rVDb0_U8vTQ3JzDoK2AG09aU5GVfufeD/view?usp=drivesdk#video",
+      "https://drive.google.com/file/d/1k2oQIgjqAFr5kCfcesma7wWd5UpYfMEP/view?usp=drivesdk",
+      "https://drive.google.com/file/d/1rVDb0_U8vTQ3JzDoK2AG09aU5GVfufeD/view?usp=drivesdk",
       "https://drive.google.com/file/d/1JUJ9SVFTsouFDPu7GsWDAjEdVQsUVgF-/view?usp=drivesdk",
       "https://drive.google.com/file/d/1eC-Lmf1PgcZkn462Mfrf5mewy30VCLea/view?usp=drivesdk",
-      "https://drive.google.com/file/d/1G4HCxpLp0CG2Zxe7VpEQ_-STzqsCJUJp/view?usp=drivesdk#video",
-      "https://drive.google.com/file/d/1sZVHTYR5p50tGYBz_PmpwZlp797W8Z_m/view?usp=drivesdk#video",
+      "https://drive.google.com/file/d/1G4HCxpLp0CG2Zxe7VpEQ_-STzqsCJUJp/view?usp=drivesdk",
+      "https://drive.google.com/file/d/1sZVHTYR5p50tGYBz_PmpwZlp797W8Z_m/view?usp=drivesdk",
       "https://drive.google.com/file/d/1_xSita1WYvzB0anc0ieqT4kWL_r75R4K/view?usp=drivesdk",
       "https://drive.google.com/file/d/1WmGTZfX3VmHOyIdUQeYG3mwgNzJKvc9l/view?usp=drivesdk",
       "https://drive.google.com/file/d/1WXPev_9TzDxDl9I9yU0MhPhPLryn-lgH/view?usp=drivesdk",
-      "https://drive.google.com/file/d/1QWF-23eUn9Mn22gWC0J3zspGFEndbQbj/view?usp=drivesdk#video",
+      "https://drive.google.com/file/d/1QWF-23eUn9Mn22gWC0J3zspGFEndbQbj/view?usp=drivesdk",
       "https://drive.google.com/file/d/1eJ5I4HEoFvFUFFy-doAN2oqgGlDtNzJC/view?usp=drivesdk",
       "https://drive.google.com/file/d/1i_BI8XExG7rV8HEBLdVOd_IN6L1oocyz/view?usp=drivesdk",
       "https://drive.google.com/file/d/1fTB6mbppdaJhmxhz2Sx5eTLAr_vqMM3D/view?usp=drivesdk",
-      "https://drive.google.com/file/d/1JnN5-6VEP2eJe-YunYrxOXREZhONc_zL/view?usp=drivesdk#video",
-      "https://drive.google.com/file/d/1fQb8CGNbRC0N5Sys2ZpNNwVM4sWomjqu/view?usp=drivesdk#video",
+      "https://drive.google.com/file/d/1JnN5-6VEP2eJe-YunYrxOXREZhONc_zL/view?usp=drivesdk",
+      "https://drive.google.com/file/d/1fQb8CGNbRC0N5Sys2ZpNNwVM4sWomjqu/view?usp=drivesdk",
       "https://drive.google.com/file/d/11QRAkuR3QI97rjXL2q3Ij71fooGeYAEI/view?usp=drivesdk"
     ];
 
+    // Carga de la foto de portada (prueba Google Drive y archivos locales en GitHub)
+    const imgPortada = document.getElementById('img-portada');
+    const contenedorPortada = document.getElementById('contenedor-portada');
+    const idPortada = PORTADA_DRIVE.split('/d/')[1].split('/')[0];
+    const rutasPortada = [
+      "https://lh3.googleusercontent.com/d/" + idPortada + "=s0",
+      "https://drive.google.com/thumbnail?id=" + idPortada + "&sz=w2000",
+      "./sketch1798471888632_2.jpeg",
+      "./sketch1798471888632.jpeg"
+    ];
+
+    let idxPortada = 0;
+    function probarSiguientePortada() {
+      idxPortada++;
+      if (idxPortada < rutasPortada.length) {
+        imgPortada.src = rutasPortada[idxPortada];
+      } else {
+        imgPortada.style.display = 'none';
+        contenedorPortada.classList.add('sin-foto');
+      }
+    }
+
+    imgPortada.onload = function() {
+      if (imgPortada.naturalWidth <= 10) {
+        probarSiguientePortada();
+      }
+    };
+    imgPortada.onerror = probarSiguientePortada;
+    imgPortada.src = rutasPortada[0];
+
+    // Selección aleatoria sin repetición
     const STORAGE_KEY = 'fotos_pendientes_v40';
     let pendientes = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
 
@@ -202,7 +288,6 @@
       if (abierto) mostrarContenido();
     }
 
-    // Si el enlace tiene #video, abre el reproductor al instante sin esperar detección
     if (urlSeleccionada.includes('#video')) {
       fijarComoVideo();
     } else {
