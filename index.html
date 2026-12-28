@@ -64,12 +64,6 @@
       object-fit: contain;
       display: none;
     }
-    iframe {
-      width: 100%;
-      height: 100vh;
-      border: none;
-      display: none;
-    }
     #cargando {
       font-size: 16px;
       display: none;
@@ -106,8 +100,7 @@
   <!-- Contenido -->
   <div id="cargando">Cargando...</div>
   <img id="mi-imagen" alt="Foto">
-  <video id="mi-video" loop playsinline controls></video>
-  <iframe id="mi-iframe" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+  <video id="mi-video" loop playsinline webkit-playsinline controls preload="auto"></video>
   <button id="btn-sonido">🔊 Silenciar</button>
 
   <script>
@@ -170,19 +163,23 @@
     const urlOriginal = urls[archivoSeleccionado];
     const fileId = urlOriginal.split('/d/')[1].split('/')[0];
 
-    const videoDirectUrl = "https://drive.google.com/uc?export=download&id=" + fileId;
+    // Rutas directas de streaming de vídeo en Google (HD, estándar y descarga directa)
+    const fuentesVideo = [
+      "https://lh3.googleusercontent.com/d/" + fileId + "=m22",
+      "https://lh3.googleusercontent.com/d/" + fileId + "=m18",
+      "https://drive.usercontent.google.com/download?id=" + fileId + "&export=download&confirm=t"
+    ];
     const imgUrl = "https://lh3.googleusercontent.com/d/" + fileId + "=s0";
-    const iframePreviewUrl = "https://drive.google.com/file/d/" + fileId + "/preview";
 
     const pantallaCorazon = document.getElementById('pantalla-corazon');
     const btnCorazon = document.getElementById('btn-corazon');
     const imgElement = document.getElementById('mi-imagen');
     const videoElement = document.getElementById('mi-video');
-    const iframeElement = document.getElementById('mi-iframe');
     const cargandoDiv = document.getElementById('cargando');
     const btnSonido = document.getElementById('btn-sonido');
 
-    let tipoContenido = 'cargando'; // 'video', 'imagen', 'iframe'
+    let intentoVideo = 0;
+    let tipoContenido = 'cargando'; // 'video' o 'imagen'
     let abierto = false;
 
     btnSonido.addEventListener('click', () => {
@@ -190,24 +187,20 @@
       btnSonido.textContent = videoElement.muted ? '🔇 Activar sonido' : '🔊 Silenciar';
     });
 
-    // Precarga en segundo plano mientras el usuario ve el corazón
-    videoElement.onloadeddata = function() {
-      tipoContenido = 'video';
-      if (abierto) mostrarContenido();
-    };
-
-    videoElement.onerror = function() {
-      if (urlOriginal.includes('#video')) {
-        tipoContenido = 'iframe';
-        iframeElement.src = iframePreviewUrl;
-      } else {
-        tipoContenido = 'imagen';
-        imgElement.src = imgUrl;
+    function iniciarReproduccion() {
+      videoElement.muted = false;
+      const promesaPlay = videoElement.play();
+      if (promesaPlay !== undefined) {
+        promesaPlay.then(() => {
+          btnSonido.textContent = '🔊 Silenciar';
+        }).catch(() => {
+          // Si el navegador exige silencio inicial, arranca en mute
+          videoElement.muted = true;
+          btnSonido.textContent = '🔇 Activar sonido';
+          videoElement.play().catch(() => {});
+        });
       }
-      if (abierto) mostrarContenido();
-    };
-
-    videoElement.src = videoDirectUrl;
+    }
 
     function mostrarContenido() {
       cargandoDiv.style.display = 'none';
@@ -215,15 +208,7 @@
       if (tipoContenido === 'video') {
         videoElement.style.display = 'block';
         btnSonido.style.display = 'block';
-        videoElement.muted = false;
-        videoElement.play().catch(() => {
-          // Si algún dispositivo bloquea el audio, lo reproduce silenciado
-          videoElement.muted = true;
-          btnSonido.textContent = '🔇 Activar sonido';
-          videoElement.play();
-        });
-      } else if (tipoContenido === 'iframe') {
-        iframeElement.style.display = 'block';
+        iniciarReproduccion();
       } else if (tipoContenido === 'imagen') {
         imgElement.style.display = 'block';
       } else {
@@ -231,13 +216,37 @@
       }
     }
 
-    // Acción al tocar el corazón blanco
+    // Si alguna fuente de vídeo carga, se marca como vídeo
+    videoElement.onloadedmetadata = function() {
+      tipoContenido = 'video';
+      if (abierto) mostrarContenido();
+    };
+
+    // Prueba las fuentes de vídeo en cascada; si todas fallan, es una foto
+    videoElement.onerror = function() {
+      intentoVideo++;
+      if (intentoVideo < fuentesVideo.length) {
+        videoElement.src = fuentesVideo[intentoVideo];
+      } else {
+        tipoContenido = 'imagen';
+        imgElement.src = imgUrl;
+        if (abierto) mostrarContenido();
+      }
+    };
+
+    // Inicia la comprobación en segundo plano
+    videoElement.src = fuentesVideo[0];
+
+    // Al pulsar el corazón, se desbloquea el audio/vídeo en el mismo instante del toque
     btnCorazon.addEventListener('click', () => {
       abierto = true;
+      iniciarReproduccion();
+
       pantallaCorazon.style.opacity = '0';
       setTimeout(() => {
         pantallaCorazon.style.display = 'none';
       }, 400);
+
       mostrarContenido();
     });
   </script>
