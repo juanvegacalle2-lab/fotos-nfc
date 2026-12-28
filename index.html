@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
   <title>Para ti</title>
   <style>
     * {
@@ -56,4 +57,279 @@
     /* Botón situado exactamente sobre el corazón de la foto */
     #btn-corazon {
       position: absolute;
-      
+      left: 86%;
+      top: 84.5%;
+      transform: translate(-50%, -50%);
+      width: 24%;
+      aspect-ratio: 1 / 1;
+      background: radial-gradient(circle, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0) 70%);
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+      animation: pulso 1.8s infinite ease-in-out;
+    }
+
+    /* Respaldo por si tarda o falla la carga */
+    #contenedor-portada.sin-foto #btn-corazon {
+      position: static;
+      transform: none;
+      width: 90px;
+      height: 90px;
+      background: none;
+      animation: latido-fallback 1.6s infinite ease-in-out;
+    }
+    #corazon-fallback {
+      display: none;
+      width: 84px;
+      height: 84px;
+      fill: #ffffff;
+    }
+    #contenedor-portada.sin-foto #corazon-fallback {
+      display: block;
+    }
+
+    @keyframes pulso {
+      0%, 100% {
+        transform: translate(-50%, -50%) scale(0.95);
+        opacity: 0.7;
+      }
+      50% {
+        transform: translate(-50%, -50%) scale(1.15);
+        opacity: 1;
+      }
+    }
+
+    @keyframes latido-fallback {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    /* Visor multimedia */
+    #mi-imagen, #mi-video {
+      max-width: 100%;
+      max-height: 100vh;
+      object-fit: contain;
+      display: none;
+    }
+    #cargando {
+      font-size: 16px;
+      display: none;
+    }
+    #btn-sonido {
+      display: none;
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(20, 20, 20, 0.8);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 15px;
+      cursor: pointer;
+      z-index: 10;
+      backdrop-filter: blur(6px);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Pantalla inicial -->
+  <div id="pantalla-corazon">
+    <div id="contenedor-portada">
+      <img id="img-portada" referrerpolicy="no-referrer" alt="Portada">
+      <button id="btn-corazon" aria-label="Tocar el corazón para abrir">
+        <svg id="corazon-fallback" viewBox="0 0 24 24">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Contenido aleatorio -->
+  <div id="cargando">Cargando...</div>
+  <img id="mi-imagen" referrerpolicy="no-referrer" alt="Foto">
+  <video id="mi-video" loop playsinline webkit-playsinline controls preload="auto"></video>
+  <button id="btn-sonido">🔊 Silenciar</button>
+
+  <script>
+    const PORTADA_DRIVE = "https://drive.google.com/file/d/1ySOKQjEi8xhzTVyNDaFFiRWu-AaELA1l/view?usp=drive_link";
+
+    const urls = [
+      "https://drive.google.com/file/d/15TWaXR_g1xqtusRXHwi6zZi8eIi1m6FA/view?usp=drivesdk",
+      "https://drive.google.com/file/d/1R3f2ZWox8_Iy69fU3PPXoDLQO4umMANA/view?usp=drivesdk",
+      "https://drive.google.com/file/d/13lLHKh2RTSN8uQlFed8opMx5nVgSUdqC/view?usp=drivesdk",
+      "https://drive.google.com/file/d/1rLoKsanJau6-hg_3X0XMzxvJzzVpuzWd/view?usp=drivesdk",
+      "https://drive.google.com/file/d/1X_CAxPn9JzC3IT856TqnlmAGG0guoS42/view?usp=drivesdk",
+      "https://drive.google.com/file/d/1--xGWLngLy2pUcckFH9nM4E9hLBMWCe0/view?usp=drivesdk",
+      "https://drive.google.com/file/d/1DIAGqETJFQ9gs0d2L3fGLAjI-ktUjlkh/view?usp=drivesdk",
+      "https://drive.google.com/file/d/1X5DEb526myUvpEhCf0UOoEpgXhsLIvV5/view?usp=drivesdk",
+      "https://drive.google.com/file/d/1xRDQIsL9mnSivq3VzLX78NXf_1hb1BGo/view?usp=drivesdk",
+      "https://drive.google.com/file/d/1IBTPMep7oSa0LzxCaR_-7dZBCmCSY7nJ/view?usp=drivesdk",
+      "https://drive.google.com/file/d/1cyQSHsbBhLHxVnwNvQrBk1vPe0IhJTfv/view?usp=drivesdk",
+      "https://drive.google.com/file/d/1jyYtUYBDfI_ThR49WGlqo8VCT7gAajAy/view?usp=drivesdk",
+      "https://drive.google.com/file/d/1ivx_NuOJjgMJNZgufodfPen78Zlr_RYI/view?usp=drivesdk",
+      "https://drive.google.com/file/d/1kUetap3HaPG_wdNdTWTCdPoSUSsZY994/view?usp=drivesdk",
+      "https://drive.google.com/file/d/1YKJXDq47cVD6CkFPF3tqMsfQ9eOeHK1o/view?usp=drivesdk",
+      "https://drive.google.com/file/d/1Fo59ucA300TimFCRHdFJqm4dYHX3T7oa/view?usp=drivesdk",
+      "https://drive.google.com/file/d/1sXA3GoCMAf0hBN3wfIZE0TCNKxaRJqIY/view?usp=drivesdk",
+      "https://drive.google.com/file/d/1bNNqleWcOje0YF7de9DwqdrUzJf1M2sR/view?usp=drivesdk",
+      "https://drive.google.com/file/d/17E34UQr4c2LQaQM0bOzXRFZ6U_bubkzZ/view?usp=drivesdk",
+      "https://drive.google.com/file/d/12riSRu1LiHUbjA1LrXlpWHuuBfO6r8_q/view?usp=drivesdk",
+      "https://drive.google.com/file/d/12cXyD76yvM-2RXZ6yXR_mSFnRZvYwnuR/view?usp=drivesdk",
+      "https://drive.google.com/file/d/1pRfjrKyi1aJLcU608dNhK-vlX3MIvWir/view?usp=drivesdk",
+      "https://drive.google.com/file/d/1HXzJZJddJgIev3YTLYgY5wD39kf4_bna/view?usp=drivesdk",
+      "https://drive.google.com/file/d/1ntARvAeelT4UDGmAZdzVjXniMTte5GMP/view?usp=drivesdk",
+      "https://drive.google.com/file/d/1k2oQIgjqAFr5kCfcesma7wWd5UpYfMEP/view?usp=drivesdk",
+      "https://drive.google.com/file/d/1rVDb0_U8vTQ3JzDoK2AG09aU5GVfufeD/view?usp=drivesdk",
+      "https://drive.google.com/file/d/1JUJ9SVFTsouFDPu7GsWDAjEdVQsUVgF-/view?usp=drivesdk",
+      "https://drive.google.com/file/d/1eC-Lmf1PgcZkn462Mfrf5mewy30VCLea/view?usp=drivesdk",
+      "https://drive.google.com/file/d/1G4HCxpLp0CG2Zxe7VpEQ_-STzqsCJUJp/view?usp=drivesdk",
+      "https://drive.google.com/file/d/1sZVHTYR5p50tGYBz_PmpwZlp797W8Z_m/view?usp=drivesdk",
+      "https://drive.google.com/file/d/1_xSita1WYvzB0anc0ieqT4kWL_r75R4K/view?usp=drivesdk",
+      "https://drive.google.com/file/d/1WmGTZfX3VmHOyIdUQeYG3mwgNzJKvc9l/view?usp=drivesdk",
+      "https://drive.google.com/file/d/1WXPev_9TzDxDl9I9yU0MhPhPLryn-lgH/view?usp=drivesdk",
+      "https://drive.google.com/file/d/1QWF-23eUn9Mn22gWC0J3zspGFEndbQbj/view?usp=drivesdk",
+      "https://drive.google.com/file/d/1eJ5I4HEoFvFUFFy-doAN2oqgGlDtNzJC/view?usp=drivesdk",
+      "https://drive.google.com/file/d/1i_BI8XExG7rV8HEBLdVOd_IN6L1oocyz/view?usp=drivesdk",
+      "https://drive.google.com/file/d/1fTB6mbppdaJhmxhz2Sx5eTLAr_vqMM3D/view?usp=drivesdk",
+      "https://drive.google.com/file/d/1JnN5-6VEP2eJe-YunYrxOXREZhONc_zL/view?usp=drivesdk",
+      "https://drive.google.com/file/d/1fQb8CGNbRC0N5Sys2ZpNNwVM4sWomjqu/view?usp=drivesdk",
+      "https://drive.google.com/file/d/11QRAkuR3QI97rjXL2q3Ij71fooGeYAEI/view?usp=drivesdk"
+    ];
+
+    // Carga automática de la foto de portada con detección de imagen vacía (1x1)
+    const imgPortada = document.getElementById('img-portada');
+    const contenedorPortada = document.getElementById('contenedor-portada');
+    const idPortada = PORTADA_DRIVE.split('/d/')[1].split('/')[0];
+    const rutasPortada = [
+      "https://lh3.googleusercontent.com/d/" + idPortada + "=s0",
+      "https://drive.google.com/thumbnail?id=" + idPortada + "&sz=w2000",
+      "./sketch1798471888632.jpeg",
+      "./sketch1798471888632.JPEG"
+    ];
+
+    let idxPortada = 0;
+    function probarSiguientePortada() {
+      idxPortada++;
+      if (idxPortada < rutasPortada.length) {
+        imgPortada.src = rutasPortada[idxPortada];
+      } else {
+        imgPortada.style.display = 'none';
+        contenedorPortada.classList.add('sin-foto');
+      }
+    }
+
+    imgPortada.onload = function() {
+      // Si Drive devuelve un píxel transparente de 1x1 por falta de permisos, prueba la siguiente ruta
+      if (imgPortada.naturalWidth <= 10) {
+        probarSiguientePortada();
+      }
+    };
+    imgPortada.onerror = probarSiguientePortada;
+    imgPortada.src = rutasPortada[0];
+
+    // Lógica aleatoria sin repetición
+    const STORAGE_KEY = 'fotos_pendientes_v40';
+    let pendientes = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+
+    if (!Array.isArray(pendientes) || pendientes.length === 0) {
+      pendientes = urls.map((_, index) => index);
+    }
+
+    const posAleatoria = Math.floor(Math.random() * pendientes.length);
+    const archivoSeleccionado = pendientes[posAleatoria];
+
+    pendientes.splice(posAleatoria, 1);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(pendientes));
+
+    const urlOriginal = urls[archivoSeleccionado];
+    const fileId = urlOriginal.split('/d/')[1].split('/')[0];
+
+    const fuentesVideo = [
+      "https://lh3.googleusercontent.com/d/" + fileId + "=m22",
+      "https://lh3.googleusercontent.com/d/" + fileId + "=m18",
+      "https://drive.usercontent.google.com/download?id=" + fileId + "&export=download&confirm=t"
+    ];
+    const imgUrl = "https://lh3.googleusercontent.com/d/" + fileId + "=s0";
+
+    const pantallaCorazon = document.getElementById('pantalla-corazon');
+    const btnCorazon = document.getElementById('btn-corazon');
+    const imgElement = document.getElementById('mi-imagen');
+    const videoElement = document.getElementById('mi-video');
+    const cargandoDiv = document.getElementById('cargando');
+    const btnSonido = document.getElementById('btn-sonido');
+
+    let intentoVideo = 0;
+    let tipoContenido = 'cargando';
+    let abierto = false;
+
+    btnSonido.addEventListener('click', () => {
+      videoElement.muted = !videoElement.muted;
+      btnSonido.textContent = videoElement.muted ? '🔇 Activar sonido' : '🔊 Silenciar';
+    });
+
+    function iniciarReproduccion() {
+      videoElement.muted = false;
+      const promesaPlay = videoElement.play();
+      if (promesaPlay !== undefined) {
+        promesaPlay.then(() => {
+          btnSonido.textContent = '🔊 Silenciar';
+        }).catch(() => {
+          videoElement.muted = true;
+          btnSonido.textContent = '🔇 Activar sonido';
+          videoElement.play().catch(() => {});
+        });
+      }
+    }
+
+    function mostrarContenido() {
+      cargandoDiv.style.display = 'none';
+
+      if (tipoContenido === 'video') {
+        videoElement.style.display = 'block';
+        btnSonido.style.display = 'block';
+        iniciarReproduccion();
+      } else if (tipoContenido === 'imagen') {
+        imgElement.style.display = 'block';
+      } else {
+        cargandoDiv.style.display = 'block';
+      }
+    }
+
+    videoElement.onloadedmetadata = function() {
+      tipoContenido = 'video';
+      if (abierto) mostrarContenido();
+    };
+
+    videoElement.onerror = function() {
+      intentoVideo++;
+      if (intentoVideo < fuentesVideo.length) {
+        videoElement.src = fuentesVideo[intentoVideo];
+      } else {
+        tipoContenido = 'imagen';
+        imgElement.src = imgUrl;
+        if (abierto) mostrarContenido();
+      }
+    };
+
+    videoElement.src = fuentesVideo[0];
+
+    btnCorazon.addEventListener('click', () => {
+      abierto = true;
+      iniciarReproduccion();
+
+      pantallaCorazon.style.opacity = '0';
+      setTimeout(() => {
+        pantallaCorazon.style.display = 'none';
+      }, 400);
+
+      mostrarContenido();
+    });
+  </script>
+</body>
+</html>
+```
