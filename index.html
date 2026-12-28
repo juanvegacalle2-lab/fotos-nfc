@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
   <title>Para ti</title>
   <style>
     * {
@@ -18,11 +19,9 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-      color: #888;
     }
 
-    /* Pantalla inicial con el corazón blanco */
+    /* Pantalla inicial con el corazón blanco latiendo */
     #pantalla-corazon {
       position: fixed;
       inset: 0;
@@ -57,15 +56,17 @@
       50% { transform: scale(1.1); }
     }
 
-    /* Visor multimedia */
-    img, video {
+    /* Visor de fotos y vídeos */
+    img {
       max-width: 100%;
       max-height: 100vh;
       object-fit: contain;
       display: none;
     }
-    #cargando {
-      font-size: 16px;
+    iframe {
+      width: 100%;
+      height: 100vh;
+      border: none;
       display: none;
     }
   </style>
@@ -82,9 +83,8 @@
   </div>
 
   <!-- Contenido -->
-  <div id="cargando">Cargando...</div>
-  <img id="mi-imagen" alt="Foto">
-  <video id="mi-video" loop playsinline webkit-playsinline controls preload="metadata"></video>
+  <img id="foto" referrerpolicy="no-referrer" alt="Foto">
+  <iframe id="visor" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
 
   <script>
     const urls = [
@@ -143,70 +143,53 @@
     pendientes.splice(posAleatoria, 1);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(pendientes));
 
-    const urlOriginal = urls[archivoSeleccionado];
-    const fileId = urlOriginal.split('/d/')[1].split('/')[0];
-
-    // Rutas directas de streaming de vídeo en Google (HD, estándar y descarga directa)
-    const fuentesVideo = [
-      "https://lh3.googleusercontent.com/d/" + fileId + "=m22",
-      "https://lh3.googleusercontent.com/d/" + fileId + "=m18",
-      "https://drive.usercontent.google.com/download?id=" + fileId + "&export=download&confirm=t"
-    ];
+    const fileId = urls[archivoSeleccionado].split('/d/')[1].split('/')[0];
     const imgUrl = "https://lh3.googleusercontent.com/d/" + fileId + "=s0";
+    const previewUrl = "https://drive.google.com/file/d/" + fileId + "/preview";
 
     const pantallaCorazon = document.getElementById('pantalla-corazon');
     const btnCorazon = document.getElementById('btn-corazon');
-    const imgElement = document.getElementById('mi-imagen');
-    const videoElement = document.getElementById('mi-video');
-    const cargandoDiv = document.getElementById('cargando');
+    const foto = document.getElementById('foto');
+    const visor = document.getElementById('visor');
 
-    let intentoVideo = 0;
-    let tipoContenido = 'cargando'; // 'video' o 'imagen'
+    let tipoContenido = null;
     let abierto = false;
 
     function mostrarContenido() {
-      cargandoDiv.style.display = 'none';
-
-      if (tipoContenido === 'video') {
-        videoElement.style.display = 'block';
-        videoElement.muted = false;
-      } else if (tipoContenido === 'imagen') {
-        imgElement.style.display = 'block';
-      } else {
-        cargandoDiv.style.display = 'block';
+      if (tipoContenido === 'foto') {
+        foto.style.display = 'block';
+      } else if (tipoContenido === 'video') {
+        visor.style.display = 'block';
       }
     }
 
-    // Si alguna fuente de vídeo carga, se marca como vídeo
-    videoElement.onloadedmetadata = function() {
+    // Precarga y detección en segundo plano mientras el corazón está en pantalla
+    const testImg = new Image();
+    testImg.referrerPolicy = "no-referrer";
+    testImg.onload = function() {
+      if (testImg.naturalWidth > 10) {
+        foto.src = imgUrl;
+        tipoContenido = 'foto';
+      } else {
+        visor.src = previewUrl;
+        tipoContenido = 'video';
+      }
+      if (abierto) mostrarContenido();
+    };
+    testImg.onerror = function() {
+      visor.src = previewUrl;
       tipoContenido = 'video';
       if (abierto) mostrarContenido();
     };
+    testImg.src = imgUrl;
 
-    // Prueba las fuentes de vídeo en cascada; si todas fallan, es una foto
-    videoElement.onerror = function() {
-      intentoVideo++;
-      if (intentoVideo < fuentesVideo.length) {
-        videoElement.src = fuentesVideo[intentoVideo];
-      } else {
-        tipoContenido = 'imagen';
-        imgElement.src = imgUrl;
-        if (abierto) mostrarContenido();
-      }
-    };
-
-    // Inicia la comprobación en segundo plano
-    videoElement.src = fuentesVideo[0];
-
-    // Al pulsar el corazón, muestra el contenido sin iniciar reproducción automática
+    // Al pulsar el corazón blanco, se desvanece y muestra la foto o el vídeo
     btnCorazon.addEventListener('click', () => {
       abierto = true;
-
       pantallaCorazon.style.opacity = '0';
       setTimeout(() => {
         pantallaCorazon.style.display = 'none';
       }, 400);
-
       mostrarContenido();
     });
   </script>
