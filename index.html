@@ -153,10 +153,8 @@
   <video id="detector-video" muted playsinline webkit-playsinline preload="metadata"></video>
 
   <script>
-    // Enlace de tu imagen de portada en Google Drive (debe estar como "Cualquier persona con el enlace")
     const PORTADA_DRIVE = "https://drive.google.com/file/d/1ySOKQjEi8xhzTVyNDaFFiRWu-AaELA1l/view?usp=drive_link";
 
-    // PEGA AQUÍ TU LISTA CON TUS #video YA MARCADOS:
     const urls = [
       "https://drive.google.com/file/d/15TWaXR_g1xqtusRXHwi6zZi8eIi1m6FA/view?usp=drivesdk",
       "https://drive.google.com/file/d/1R3f2ZWox8_Iy69fU3PPXoDLQO4umMANA/view?usp=drivesdk",
@@ -182,21 +180,30 @@
       "https://drive.google.com/file/d/1pRfjrKyi1aJLcU608dNhK-vlX3MIvWir/view?usp=drivesdk",
       "https://drive.google.com/file/d/1HXzJZJddJgIev3YTLYgY5wD39kf4_bna/view?usp=drivesdk",
       "https://drive.google.com/file/d/1ntARvAeelT4UDGmAZdzVjXniMTte5GMP/view?usp=drivesdk",
-      "https://drive.google.com/file/d/1k2oQIgjqAFr5kCfcesma7wWd5UpYfMEP/view?usp=drivesdk",
-      "https://drive.google.com/file/d/1rVDb0_U8vTQ3JzDoK2AG09aU5GVfufeD/view?usp=drivesdk",
+      "https://drive.google.com/file/d/1k2oQIgjqAFr5kCfcesma7wWd5UpYfMEP/view?usp=drivesdk#video",
+      "https://drive.google.com/file/d/1rVDb0_U8vTQ3JzDoK2AG09aU5GVfufeD/view?usp=drivesdk#video",
+      "https://drive.google.com/file/d/17rPjG6r-2qFk3oGyX0yFKBSKu29NjSWI/view?usp=sharing",
+      "https://drive.google.com/file/d/1NzhXXKlPJItRCWGGlDlq0JtCpH59456L/view?usp=sharing",
+      "https://drive.google.com/file/d/1S9H4xAW-ewWoyw9u9QrXjCjHfe7idb-f/view?usp=sharing",
+      "https://drive.google.com/file/d/1mH90VN_0OQSM90NMTHLQMzcVNPzVvVTm/view?usp=sharing",
+      "https://drive.google.com/file/d/1TWwsXAfQt6-DCkuqfwk5RrD824cZCkaE/view?usp=sharing#video",
+      "https://drive.google.com/file/d/1fP1U3CirouEyTKtl2P_BbOY6kBkGXr-u/view?usp=sharing#video",
+      "https://drive.google.com/file/d/1m2_QGQj2-jV9VtrulR4gogTD37WVFahl/view?usp=sharing#video",
+      "https://drive.google.com/file/d/1mMGE1OUx61ELZp0s7wnh2Iv_55VjuGu3/view?usp=sharing#video",
+      "https://drive.google.com/file/d/1iB1dwujcox4Fo6FQ3dURWaei569N9LL_/view?usp=sharing#video",
       "https://drive.google.com/file/d/1JUJ9SVFTsouFDPu7GsWDAjEdVQsUVgF-/view?usp=drivesdk",
       "https://drive.google.com/file/d/1eC-Lmf1PgcZkn462Mfrf5mewy30VCLea/view?usp=drivesdk",
-      "https://drive.google.com/file/d/1G4HCxpLp0CG2Zxe7VpEQ_-STzqsCJUJp/view?usp=drivesdk",
-      "https://drive.google.com/file/d/1sZVHTYR5p50tGYBz_PmpwZlp797W8Z_m/view?usp=drivesdk",
+      "https://drive.google.com/file/d/1G4HCxpLp0CG2Zxe7VpEQ_-STzqsCJUJp/view?usp=drivesdk#video",
+      "https://drive.google.com/file/d/1sZVHTYR5p50tGYBz_PmpwZlp797W8Z_m/view?usp=drivesdk#video",
       "https://drive.google.com/file/d/1_xSita1WYvzB0anc0ieqT4kWL_r75R4K/view?usp=drivesdk",
       "https://drive.google.com/file/d/1WmGTZfX3VmHOyIdUQeYG3mwgNzJKvc9l/view?usp=drivesdk",
       "https://drive.google.com/file/d/1WXPev_9TzDxDl9I9yU0MhPhPLryn-lgH/view?usp=drivesdk",
-      "https://drive.google.com/file/d/1QWF-23eUn9Mn22gWC0J3zspGFEndbQbj/view?usp=drivesdk",
+      "https://drive.google.com/file/d/1QWF-23eUn9Mn22gWC0J3zspGFEndbQbj/view?usp=drivesdk#video",
       "https://drive.google.com/file/d/1eJ5I4HEoFvFUFFy-doAN2oqgGlDtNzJC/view?usp=drivesdk",
       "https://drive.google.com/file/d/1i_BI8XExG7rV8HEBLdVOd_IN6L1oocyz/view?usp=drivesdk",
       "https://drive.google.com/file/d/1fTB6mbppdaJhmxhz2Sx5eTLAr_vqMM3D/view?usp=drivesdk",
-      "https://drive.google.com/file/d/1JnN5-6VEP2eJe-YunYrxOXREZhONc_zL/view?usp=drivesdk",
-      "https://drive.google.com/file/d/1fQb8CGNbRC0N5Sys2ZpNNwVM4sWomjqu/view?usp=drivesdk",
+      "https://drive.google.com/file/d/1JnN5-6VEP2eJe-YunYrxOXREZhONc_zL/view?usp=drivesdk#video",
+      "https://drive.google.com/file/d/1fQb8CGNbRC0N5Sys2ZpNNwVM4sWomjqu/view?usp=drivesdk#video",
       "https://drive.google.com/file/d/11QRAkuR3QI97rjXL2q3Ij71fooGeYAEI/view?usp=drivesdk"
     ];
 
@@ -230,11 +237,11 @@
     imgPortada.onerror = probarSiguientePortada;
     imgPortada.src = rutasPortada[0];
 
-    // Selección aleatoria sin repetición
-    const STORAGE_KEY = 'fotos_pendientes_v40';
+    // Selección aleatoria sin repetición (49 archivos)
+    const STORAGE_KEY = 'fotos_pendientes_v49_final';
     let pendientes = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
 
-    if (!Array.isArray(pendientes) || pendientes.length === 0) {
+    if (!Array.isArray(pendientes) || pendientes.length === 0 || pendientes.some(i => i >= urls.length)) {
       pendientes = urls.map((_, index) => index);
     }
 
