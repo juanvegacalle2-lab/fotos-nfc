@@ -3,7 +3,6 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="referrer" content="no-referrer">
   <title>Para ti</title>
   <style>
     * {
@@ -163,25 +162,22 @@
       }
     }
 
-    // Precarga y detección en segundo plano mientras el corazón está en pantalla
-    const testImg = new Image();
-    testImg.referrerPolicy = "no-referrer";
-    testImg.onload = function() {
-      if (testImg.naturalWidth > 10) {
-        foto.src = imgUrl;
-        tipoContenido = 'foto';
-      } else {
-        visor.src = previewUrl;
-        tipoContenido = 'video';
-      }
-      if (abierto) mostrarContenido();
-    };
-    testImg.onerror = function() {
+    // Comprueba primero si el archivo tiene pista de vídeo real
+    const testVideo = document.createElement('video');
+    testVideo.preload = 'metadata';
+    testVideo.onloadedmetadata = function() {
+      // Es un VÍDEO: carga el reproductor de Drive para poder darle al Play
       visor.src = previewUrl;
       tipoContenido = 'video';
       if (abierto) mostrarContenido();
     };
-    testImg.src = imgUrl;
+    testVideo.onerror = function() {
+      // Si falla como vídeo, es una FOTO: se muestra en resolución original (=s0)
+      foto.src = imgUrl;
+      tipoContenido = 'foto';
+      if (abierto) mostrarContenido();
+    };
+    testVideo.src = "https://lh3.googleusercontent.com/d/" + fileId + "=m18";
 
     // Al pulsar el corazón blanco, se desvanece y muestra la foto o el vídeo
     btnCorazon.addEventListener('click', () => {
