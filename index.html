@@ -18,6 +18,8 @@
       display: flex;
       justify-content: center;
       align-items: center;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #888;
     }
 
     /* Pantalla inicial con el corazón blanco latiendo */
@@ -56,17 +58,28 @@
     }
 
     /* Visor de fotos y vídeos */
-    img {
+    #foto {
       max-width: 100%;
       max-height: 100vh;
       object-fit: contain;
       display: none;
     }
-    iframe {
+    #visor {
       width: 100%;
       height: 100vh;
       border: none;
       display: none;
+    }
+    #cargando {
+      font-size: 16px;
+      display: none;
+    }
+    #detector-video {
+      position: fixed;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
     }
   </style>
 </head>
@@ -82,10 +95,13 @@
   </div>
 
   <!-- Contenido -->
+  <div id="cargando">Cargando...</div>
   <img id="foto" referrerpolicy="no-referrer" alt="Foto">
   <iframe id="visor" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+  <video id="detector-video" muted playsinline webkit-playsinline preload="metadata"></video>
 
   <script>
+    // Si algún enlace es un VÍDEO, añádele #video al final (ej: ...drivesdk#video)
     const urls = [
       "https://drive.google.com/file/d/15TWaXR_g1xqtusRXHwi6zZi8eIi1m6FA/view?usp=drivesdk",
       "https://drive.google.com/file/d/1R3f2ZWox8_Iy69fU3PPXoDLQO4umMANA/view?usp=drivesdk",
@@ -101,7 +117,7 @@
       "https://drive.google.com/file/d/1jyYtUYBDfI_ThR49WGlqo8VCT7gAajAy/view?usp=drivesdk",
       "https://drive.google.com/file/d/1ivx_NuOJjgMJNZgufodfPen78Zlr_RYI/view?usp=drivesdk",
       "https://drive.google.com/file/d/1kUetap3HaPG_wdNdTWTCdPoSUSsZY994/view?usp=drivesdk",
-      "https://drive.google.com/file/d/1YKJXDq47cVD6CkFPF3tqMsfQ9eOeHK1o/view?usp=drivesdk",
+      "https://drive.google.com/file/d/1YKJXDq47cVD6CkFPF3tqMsfQ9eOeHK1o/view?usp=drivesdk#video",
       "https://drive.google.com/file/d/1Fo59ucA300TimFCRHdFJqm4dYHX3T7oa/view?usp=drivesdk",
       "https://drive.google.com/file/d/1sXA3GoCMAf0hBN3wfIZE0TCNKxaRJqIY/view?usp=drivesdk",
       "https://drive.google.com/file/d/1bNNqleWcOje0YF7de9DwqdrUzJf1M2sR/view?usp=drivesdk",
@@ -111,21 +127,21 @@
       "https://drive.google.com/file/d/1pRfjrKyi1aJLcU608dNhK-vlX3MIvWir/view?usp=drivesdk",
       "https://drive.google.com/file/d/1HXzJZJddJgIev3YTLYgY5wD39kf4_bna/view?usp=drivesdk",
       "https://drive.google.com/file/d/1ntARvAeelT4UDGmAZdzVjXniMTte5GMP/view?usp=drivesdk",
-      "https://drive.google.com/file/d/1k2oQIgjqAFr5kCfcesma7wWd5UpYfMEP/view?usp=drivesdk",
-      "https://drive.google.com/file/d/1rVDb0_U8vTQ3JzDoK2AG09aU5GVfufeD/view?usp=drivesdk",
+      "https://drive.google.com/file/d/1k2oQIgjqAFr5kCfcesma7wWd5UpYfMEP/view?usp=drivesdk#video",
+      "https://drive.google.com/file/d/1rVDb0_U8vTQ3JzDoK2AG09aU5GVfufeD/view?usp=drivesdk#video",
       "https://drive.google.com/file/d/1JUJ9SVFTsouFDPu7GsWDAjEdVQsUVgF-/view?usp=drivesdk",
       "https://drive.google.com/file/d/1eC-Lmf1PgcZkn462Mfrf5mewy30VCLea/view?usp=drivesdk",
-      "https://drive.google.com/file/d/1G4HCxpLp0CG2Zxe7VpEQ_-STzqsCJUJp/view?usp=drivesdk",
-      "https://drive.google.com/file/d/1sZVHTYR5p50tGYBz_PmpwZlp797W8Z_m/view?usp=drivesdk",
+      "https://drive.google.com/file/d/1G4HCxpLp0CG2Zxe7VpEQ_-STzqsCJUJp/view?usp=drivesdk#video",
+      "https://drive.google.com/file/d/1sZVHTYR5p50tGYBz_PmpwZlp797W8Z_m/view?usp=drivesdk#video",
       "https://drive.google.com/file/d/1_xSita1WYvzB0anc0ieqT4kWL_r75R4K/view?usp=drivesdk",
       "https://drive.google.com/file/d/1WmGTZfX3VmHOyIdUQeYG3mwgNzJKvc9l/view?usp=drivesdk",
       "https://drive.google.com/file/d/1WXPev_9TzDxDl9I9yU0MhPhPLryn-lgH/view?usp=drivesdk",
-      "https://drive.google.com/file/d/1QWF-23eUn9Mn22gWC0J3zspGFEndbQbj/view?usp=drivesdk",
+      "https://drive.google.com/file/d/1QWF-23eUn9Mn22gWC0J3zspGFEndbQbj/view?usp=drivesdk#video",
       "https://drive.google.com/file/d/1eJ5I4HEoFvFUFFy-doAN2oqgGlDtNzJC/view?usp=drivesdk",
       "https://drive.google.com/file/d/1i_BI8XExG7rV8HEBLdVOd_IN6L1oocyz/view?usp=drivesdk",
       "https://drive.google.com/file/d/1fTB6mbppdaJhmxhz2Sx5eTLAr_vqMM3D/view?usp=drivesdk",
-      "https://drive.google.com/file/d/1JnN5-6VEP2eJe-YunYrxOXREZhONc_zL/view?usp=drivesdk",
-      "https://drive.google.com/file/d/1fQb8CGNbRC0N5Sys2ZpNNwVM4sWomjqu/view?usp=drivesdk",
+      "https://drive.google.com/file/d/1JnN5-6VEP2eJe-YunYrxOXREZhONc_zL/view?usp=drivesdk#video",
+      "https://drive.google.com/file/d/1fQb8CGNbRC0N5Sys2ZpNNwVM4sWomjqu/view?usp=drivesdk#video",
       "https://drive.google.com/file/d/11QRAkuR3QI97rjXL2q3Ij71fooGeYAEI/view?usp=drivesdk"
     ];
 
@@ -142,7 +158,8 @@
     pendientes.splice(posAleatoria, 1);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(pendientes));
 
-    const fileId = urls[archivoSeleccionado].split('/d/')[1].split('/')[0];
+    const urlSeleccionada = urls[archivoSeleccionado];
+    const fileId = urlSeleccionada.split('/d/')[1].split('/')[0];
     const imgUrl = "https://lh3.googleusercontent.com/d/" + fileId + "=s0";
     const previewUrl = "https://drive.google.com/file/d/" + fileId + "/preview";
 
@@ -150,11 +167,18 @@
     const btnCorazon = document.getElementById('btn-corazon');
     const foto = document.getElementById('foto');
     const visor = document.getElementById('visor');
+    const cargando = document.getElementById('cargando');
+    const detector = document.getElementById('detector-video');
 
     let tipoContenido = null;
     let abierto = false;
 
     function mostrarContenido() {
+      if (!tipoContenido) {
+        cargando.style.display = 'block';
+        return;
+      }
+      cargando.style.display = 'none';
       if (tipoContenido === 'foto') {
         foto.style.display = 'block';
       } else if (tipoContenido === 'video') {
@@ -162,24 +186,31 @@
       }
     }
 
-    // Comprueba primero si el archivo tiene pista de vídeo real
-    const testVideo = document.createElement('video');
-    testVideo.preload = 'metadata';
-    testVideo.onloadedmetadata = function() {
-      // Es un VÍDEO: carga el reproductor de Drive para poder darle al Play
-      visor.src = previewUrl;
+    function fijarComoVideo() {
+      if (tipoContenido) return;
       tipoContenido = 'video';
+      detector.removeAttribute('src');
+      visor.src = previewUrl;
       if (abierto) mostrarContenido();
-    };
-    testVideo.onerror = function() {
-      // Si falla como vídeo, es una FOTO: se muestra en resolución original (=s0)
-      foto.src = imgUrl;
-      tipoContenido = 'foto';
-      if (abierto) mostrarContenido();
-    };
-    testVideo.src = "https://lh3.googleusercontent.com/d/" + fileId + "=m18";
+    }
 
-    // Al pulsar el corazón blanco, se desvanece y muestra la foto o el vídeo
+    function fijarComoFoto() {
+      if (tipoContenido) return;
+      tipoContenido = 'foto';
+      detector.removeAttribute('src');
+      foto.src = imgUrl;
+      if (abierto) mostrarContenido();
+    }
+
+    // Si el enlace tiene #video, abre el reproductor al instante sin esperar detección
+    if (urlSeleccionada.includes('#video')) {
+      fijarComoVideo();
+    } else {
+      detector.onloadedmetadata = fijarComoVideo;
+      detector.onerror = fijarComoFoto;
+      detector.src = "https://drive.usercontent.google.com/download?id=" + fileId + "&export=download&confirm=t";
+    }
+
     btnCorazon.addEventListener('click', () => {
       abierto = true;
       pantallaCorazon.style.opacity = '0';
