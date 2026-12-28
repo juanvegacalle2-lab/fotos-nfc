@@ -68,22 +68,6 @@
       font-size: 16px;
       display: none;
     }
-    #btn-sonido {
-      display: none;
-      position: fixed;
-      bottom: 28px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(20, 20, 20, 0.8);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      padding: 10px 20px;
-      border-radius: 999px;
-      font-size: 15px;
-      cursor: pointer;
-      z-index: 10;
-      backdrop-filter: blur(6px);
-    }
   </style>
 </head>
 <body>
@@ -100,8 +84,7 @@
   <!-- Contenido -->
   <div id="cargando">Cargando...</div>
   <img id="mi-imagen" alt="Foto">
-  <video id="mi-video" loop playsinline webkit-playsinline controls preload="auto"></video>
-  <button id="btn-sonido">🔊 Silenciar</button>
+  <video id="mi-video" loop playsinline webkit-playsinline controls preload="metadata"></video>
 
   <script>
     const urls = [
@@ -176,79 +159,12 @@
     const imgElement = document.getElementById('mi-imagen');
     const videoElement = document.getElementById('mi-video');
     const cargandoDiv = document.getElementById('cargando');
-    const btnSonido = document.getElementById('btn-sonido');
 
     let intentoVideo = 0;
     let tipoContenido = 'cargando'; // 'video' o 'imagen'
     let abierto = false;
 
-    btnSonido.addEventListener('click', () => {
-      videoElement.muted = !videoElement.muted;
-      btnSonido.textContent = videoElement.muted ? '🔇 Activar sonido' : '🔊 Silenciar';
-    });
-
-    function iniciarReproduccion() {
-      videoElement.muted = false;
-      const promesaPlay = videoElement.play();
-      if (promesaPlay !== undefined) {
-        promesaPlay.then(() => {
-          btnSonido.textContent = '🔊 Silenciar';
-        }).catch(() => {
-          // Si el navegador exige silencio inicial, arranca en mute
-          videoElement.muted = true;
-          btnSonido.textContent = '🔇 Activar sonido';
-          videoElement.play().catch(() => {});
-        });
-      }
-    }
-
     function mostrarContenido() {
       cargandoDiv.style.display = 'none';
 
-      if (tipoContenido === 'video') {
-        videoElement.style.display = 'block';
-        btnSonido.style.display = 'block';
-        iniciarReproduccion();
-      } else if (tipoContenido === 'imagen') {
-        imgElement.style.display = 'block';
-      } else {
-        cargandoDiv.style.display = 'block';
-      }
-    }
-
-    // Si alguna fuente de vídeo carga, se marca como vídeo
-    videoElement.onloadedmetadata = function() {
-      tipoContenido = 'video';
-      if (abierto) mostrarContenido();
-    };
-
-    // Prueba las fuentes de vídeo en cascada; si todas fallan, es una foto
-    videoElement.onerror = function() {
-      intentoVideo++;
-      if (intentoVideo < fuentesVideo.length) {
-        videoElement.src = fuentesVideo[intentoVideo];
-      } else {
-        tipoContenido = 'imagen';
-        imgElement.src = imgUrl;
-        if (abierto) mostrarContenido();
-      }
-    };
-
-    // Inicia la comprobación en segundo plano
-    videoElement.src = fuentesVideo[0];
-
-    // Al pulsar el corazón, se desbloquea el audio/vídeo en el mismo instante del toque
-    btnCorazon.addEventListener('click', () => {
-      abierto = true;
-      iniciarReproduccion();
-
-      pantallaCorazon.style.opacity = '0';
-      setTimeout(() => {
-        pantallaCorazon.style.display = 'none';
-      }, 400);
-
-      mostrarContenido();
-    });
-  </script>
-</body>
-</html>
+      if (
