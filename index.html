@@ -167,4 +167,48 @@
     function mostrarContenido() {
       cargandoDiv.style.display = 'none';
 
-      if (
+      if (tipoContenido === 'video') {
+        videoElement.style.display = 'block';
+        videoElement.muted = false;
+      } else if (tipoContenido === 'imagen') {
+        imgElement.style.display = 'block';
+      } else {
+        cargandoDiv.style.display = 'block';
+      }
+    }
+
+    // Si alguna fuente de vídeo carga, se marca como vídeo
+    videoElement.onloadedmetadata = function() {
+      tipoContenido = 'video';
+      if (abierto) mostrarContenido();
+    };
+
+    // Prueba las fuentes de vídeo en cascada; si todas fallan, es una foto
+    videoElement.onerror = function() {
+      intentoVideo++;
+      if (intentoVideo < fuentesVideo.length) {
+        videoElement.src = fuentesVideo[intentoVideo];
+      } else {
+        tipoContenido = 'imagen';
+        imgElement.src = imgUrl;
+        if (abierto) mostrarContenido();
+      }
+    };
+
+    // Inicia la comprobación en segundo plano
+    videoElement.src = fuentesVideo[0];
+
+    // Al pulsar el corazón, muestra el contenido sin iniciar reproducción automática
+    btnCorazon.addEventListener('click', () => {
+      abierto = true;
+
+      pantallaCorazon.style.opacity = '0';
+      setTimeout(() => {
+        pantallaCorazon.style.display = 'none';
+      }, 400);
+
+      mostrarContenido();
+    });
+  </script>
+</body>
+</html>
