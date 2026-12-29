@@ -349,7 +349,7 @@
       opacity: 0;
     }
 
-    /* 4. RESULTADO FINAL AMPLIADO CON FECHA GRANDE EN MAYÚSCULAS */
+    /* 4. RESULTADO FINAL AMPLIADO CON FECHA + DATO/UBICACIÓN EN MAYÚSCULAS */
     #pantalla-final {
       position: fixed;
       inset: 0;
@@ -393,7 +393,6 @@
       display: none;
     }
 
-    /* Contenedor limpio del vídeo sin controles externos */
     #caja-video-limpio {
       position: relative;
       width: 100%;
@@ -414,7 +413,6 @@
       cursor: pointer;
     }
 
-    /* Ajuste específico para vídeos horizontales en pantalla móvil vertical */
     #caja-video-limpio.video-horizontal #video-nativo {
       width: 100%;
       height: auto;
@@ -482,18 +480,30 @@
       justify-content: center;
       align-items: center;
       background-color: #000000;
-      padding: 0 20px;
+      padding: 0 18px;
+      text-align: center;
     }
 
     #texto-fecha {
-      font-size: clamp(22px, 5.5vw, 28px);
+      font-size: clamp(18px, 4.8vw, 26px);
       font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 2.5px;
+      letter-spacing: 2px;
+      line-height: 1.25;
       color: #ffffff;
       opacity: 0;
       transform: translateY(6px);
       transition: opacity 0.6s ease 0.35s, transform 0.6s ease 0.35s;
+    }
+
+    #texto-fecha .separador-dato {
+      opacity: 0.55;
+      margin: 0 6px;
+    }
+
+    #texto-fecha .dato-extra {
+      font-weight: 400;
+      color: rgba(255, 255, 255, 0.88);
     }
 
     #pantalla-final.ampliado #texto-fecha {
@@ -560,7 +570,7 @@
     </div>
   </div>
 
-  <!-- 4. Foto o vídeo final ampliado + fecha -->
+  <!-- 4. Foto o vídeo final ampliado + fecha y ubicación/dato -->
   <div id="pantalla-final">
     <div id="contenedor-media-final">
       <img id="foto-final" referrerpolicy="no-referrer" alt="Recuerdo">
@@ -582,67 +592,70 @@
   <script>
     const PORTADA_DRIVE = "https://drive.google.com/file/d/1ySOKQjEi8xhzTVyNDaFFiRWu-AaELA1l/view?usp=drive_link";
 
+    // Formato: "URL|FECHA|UBICACIÓN O DATO"
     const urls = [
-      "https://drive.google.com/file/d/15TWaXR_g1xqtusRXHwi6zZi8eIi1m6FA/view?usp=drivesdk|20 DE JULIO",
-      "https://drive.google.com/file/d/1R3f2ZWox8_Iy69fU3PPXoDLQO4umMANA/view?usp=drivesdk|21 DE JULIO",
-      "https://drive.google.com/file/d/13lLHKh2RTSN8uQlFed8opMx5nVgSUdqC/view?usp=drivesdk|3 DE OCTUBRE",
-      "https://drive.google.com/file/d/1rLoKsanJau6-hg_3X0XMzxvJzzVpuzWd/view?usp=drivesdk|4 DE OCTUBRE",
-      "https://drive.google.com/file/d/1X_CAxPn9JzC3IT856TqnlmAGG0guoS42/view?usp=drivesdk|28 DE MARZO",
-      "https://drive.google.com/file/d/1--xGWLngLy2pUcckFH9nM4E9hLBMWCe0/view?usp=drivesdk|30 DE MARZO",
-      "https://drive.google.com/file/d/1DIAGqETJFQ9gs0d2L3fGLAjI-ktUjlkh/view?usp=drivesdk|30 DE MARZO",
-      "https://drive.google.com/file/d/1X5DEb526myUvpEhCf0UOoEpgXhsLIvV5/view?usp=drivesdk|23 DE ABRIL",
-      "https://drive.google.com/file/d/1xRDQIsL9mnSivq3VzLX78NXf_1hb1BGo/view?usp=drivesdk|23 DE ABRIL",
-      "https://drive.google.com/file/d/1IBTPMep7oSa0LzxCaR_-7dZBCmCSY7nJ/view?usp=drivesdk|23 DE ABRIL",
-      "https://drive.google.com/file/d/1cyQSHsbBhLHxVnwNvQrBk1vPe0IhJTfv/view?usp=drivesdk|23 DE ABRIL",
-      "https://drive.google.com/file/d/1jyYtUYBDfI_ThR49WGlqo8VCT7gAajAy/view?usp=drivesdk|24 DE ABRIL",
-      "https://drive.google.com/file/d/1ivx_NuOJjgMJNZgufodfPen78Zlr_RYI/view?usp=drivesdk|24 DE ABRIL",
-      "https://drive.google.com/file/d/1kUetap3HaPG_wdNdTWTCdPoSUSsZY994/view?usp=drivesdk|13 DE JUNIO",
-      "https://drive.google.com/file/d/1YKJXDq47cVD6CkFPF3tqMsfQ9eOeHK1o/view?usp=drivesdk#video|13 DE JUNIO",
-      "https://drive.google.com/file/d/1Fo59ucA300TimFCRHdFJqm4dYHX3T7oa/view?usp=drivesdk|31 DE MARZO",
-      "https://drive.google.com/file/d/1sXA3GoCMAf0hBN3wfIZE0TCNKxaRJqIY/view?usp=drivesdk|20 DE JULIO",
-      "https://drive.google.com/file/d/1bNNqleWcOje0YF7de9DwqdrUzJf1M2sR/view?usp=drivesdk|20 DE JULIO",
-      "https://drive.google.com/file/d/17E34UQr4c2LQaQM0bOzXRFZ6U_bubkzZ/view?usp=drivesdk|20 DE JULIO",
-      "https://drive.google.com/file/d/12riSRu1LiHUbjA1LrXlpWHuuBfO6r8_q/view?usp=drivesdk|20 DE JULIO",
-      "https://drive.google.com/file/d/12cXyD76yvM-2RXZ6yXR_mSFnRZvYwnuR/view?usp=drivesdk|30 DE JULIO",
-      "https://drive.google.com/file/d/1pRfjrKyi1aJLcU608dNhK-vlX3MIvWir/view?usp=drivesdk|30 DE JULIO",
-      "https://drive.google.com/file/d/1HXzJZJddJgIev3YTLYgY5wD39kf4_bna/view?usp=drivesdk|9 DE AGOSTO",
-      "https://drive.google.com/file/d/1ntARvAeelT4UDGmAZdzVjXniMTte5GMP/view?usp=drivesdk|17 DE AGOSTO",
-      "https://drive.google.com/file/d/1k2oQIgjqAFr5kCfcesma7wWd5UpYfMEP/view?usp=drivesdk#video|4 DE SEPTIEMBRE",
-      "https://drive.google.com/file/d/1rVDb0_U8vTQ3JzDoK2AG09aU5GVfufeD/view?usp=drivesdk#video|4 DE SEPTIEMBRE",
-      "https://drive.google.com/file/d/17rPjG6r-2qFk3oGyX0yFKBSKu29NjSWI/view?usp=sharing|7 DE DICIEMBRE",
-      "https://drive.google.com/file/d/1NzhXXKlPJItRCWGGlDlq0JtCpH59456L/view?usp=sharing|5 DE DICIEMBRE",
-      "https://drive.google.com/file/d/1S9H4xAW-ewWoyw9u9QrXjCjHfe7idb-f/view?usp=sharing|8 DE DICIEMBRE",
-      "https://drive.google.com/file/d/1mH90VN_0OQSM90NMTHLQMzcVNPzVvVTm/view?usp=sharing|5 DE DICIEMBRE",
-      "https://drive.google.com/file/d/1fP1U3CirouEyTKtl2P_BbOY6kBkGXr-u/view?usp=sharing#video|12 DE OCTUBRE",
-      "https://drive.google.com/file/d/1m2_QGQj2-jV9VtrulR4gogTD37WVFahl/view?usp=sharing#video|12 DE OCTUBRE",
-      "https://drive.google.com/file/d/1mMGE1OUx61ELZp0s7wnh2Iv_55VjuGu3/view?usp=sharing#video|5 DE DICIEMBRE",
-      "https://drive.google.com/file/d/1iB1dwujcox4Fo6FQ3dURWaei569N9LL_/view?usp=sharing#video|7 DE DICIEMBRE",
-      "https://drive.google.com/file/d/1JUJ9SVFTsouFDPu7GsWDAjEdVQsUVgF-/view?usp=drivesdk|7 DE AGOSTO",
-      "https://drive.google.com/file/d/1eC-Lmf1PgcZkn462Mfrf5mewy30VCLea/view?usp=drivesdk|10 DE SEPTIEMBRE",
-      "https://drive.google.com/file/d/1G4HCxpLp0CG2Zxe7VpEQ_-STzqsCJUJp/view?usp=drivesdk#video|10 DE SEPTIEMBRE",
-      "https://drive.google.com/file/d/1sZVHTYR5p50tGYBz_PmpwZlp797W8Z_m/view?usp=drivesdk#video|10 DE SEPTIEMBRE",
-      "https://drive.google.com/file/d/1_xSita1WYvzB0anc0ieqT4kWL_r75R4K/view?usp=drivesdk|10 DE SEPTIEMBRE",
-      "https://drive.google.com/file/d/1WmGTZfX3VmHOyIdUQeYG3mwgNzJKvc9l/view?usp=drivesdk|10 DE SEPTIEMBRE",
-      "https://drive.google.com/file/d/1WXPev_9TzDxDl9I9yU0MhPhPLryn-lgH/view?usp=drivesdk|10 DE SEPTIEMBRE",
-      "https://drive.google.com/file/d/1QWF-23eUn9Mn22gWC0J3zspGFEndbQbj/view?usp=drivesdk#video|27 DE SEPTIEMBRE",
-      "https://drive.google.com/file/d/1eJ5I4HEoFvFUFFy-doAN2oqgGlDtNzJC/view?usp=drivesdk|4 DE OCTUBRE",
-      "https://drive.google.com/file/d/1i_BI8XExG7rV8HEBLdVOd_IN6L1oocyz/view?usp=drivesdk|4 DE OCTUBRE",
-      "https://drive.google.com/file/d/1fTB6mbppdaJhmxhz2Sx5eTLAr_vqMM3D/view?usp=drivesdk|4 DE OCTUBRE",
-      "https://drive.google.com/file/d/1JnN5-6VEP2eJe-YunYrxOXREZhONc_zL/view?usp=drivesdk#video|4 DE OCTUBRE",
-      "https://drive.google.com/file/d/1fQb8CGNbRC0N5Sys2ZpNNwVM4sWomjqu/view?usp=drivesdk#video|4 DE OCTUBRE",
-      "https://drive.google.com/file/d/11QRAkuR3QI97rjXL2q3Ij71fooGeYAEI/view?usp=drivesdk|11 DE OCTUBRE"
+      "https://drive.google.com/file/d/15TWaXR_g1xqtusRXHwi6zZi8eIi1m6FA/view?usp=drivesdk|20 DE JULIO|ISLA CANELA",
+      "https://drive.google.com/file/d/1R3f2ZWox8_Iy69fU3PPXoDLQO4umMANA/view?usp=drivesdk|21 DE JULIO|ISLA CANELA",
+      "https://drive.google.com/file/d/13lLHKh2RTSN8uQlFed8opMx5nVgSUdqC/view?usp=drivesdk|3 DE OCTUBRE|",
+      "https://drive.google.com/file/d/1rLoKsanJau6-hg_3X0XMzxvJzzVpuzWd/view?usp=drivesdk|4 DE OCTUBRE|",
+      "https://drive.google.com/file/d/1X_CAxPn9JzC3IT856TqnlmAGG0guoS42/view?usp=drivesdk|28 DE MARZO|SEMANA SANTA",
+      "https://drive.google.com/file/d/1--xGWLngLy2pUcckFH9nM4E9hLBMWCe0/view?usp=drivesdk|30 DE MARZO|SEMANA SANTA",
+      "https://drive.google.com/file/d/1DIAGqETJFQ9gs0d2L3fGLAjI-ktUjlkh/view?usp=drivesdk|30 DE MARZO|SEMANA SANTA",
+      "https://drive.google.com/file/d/1X5DEb526myUvpEhCf0UOoEpgXhsLIvV5/view?usp=drivesdk|23 DE ABRIL|FERIA",
+      "https://drive.google.com/file/d/1xRDQIsL9mnSivq3VzLX78NXf_1hb1BGo/view?usp=drivesdk|23 DE ABRIL|FERIA",
+      "https://drive.google.com/file/d/1IBTPMep7oSa0LzxCaR_-7dZBCmCSY7nJ/view?usp=drivesdk|23 DE ABRIL|FERIA",
+      "https://drive.google.com/file/d/1cyQSHsbBhLHxVnwNvQrBk1vPe0IhJTfv/view?usp=drivesdk|23 DE ABRIL|FERIA",
+      "https://drive.google.com/file/d/1jyYtUYBDfI_ThR49WGlqo8VCT7gAajAy/view?usp=drivesdk|24 DE ABRIL|FERIA",
+      "https://drive.google.com/file/d/1ivx_NuOJjgMJNZgufodfPen78Zlr_RYI/view?usp=drivesdk|24 DE ABRIL|FERIA",
+      "https://drive.google.com/file/d/1kUetap3HaPG_wdNdTWTCdPoSUSsZY994/view?usp=drivesdk|13 DE JUNIO|EN CASA",
+      "https://drive.google.com/file/d/1YKJXDq47cVD6CkFPF3tqMsfQ9eOeHK1o/view?usp=drivesdk#video|13 DE JUNIO|EN CASA",
+      "https://drive.google.com/file/d/1Fo59ucA300TimFCRHdFJqm4dYHX3T7oa/view?usp=drivesdk|31 DE MARZO|SEMANA SANTA",
+      "https://drive.google.com/file/d/1sXA3GoCMAf0hBN3wfIZE0TCNKxaRJqIY/view?usp=drivesdk|20 DE JULIO|ISLA CANELA",
+      "https://drive.google.com/file/d/1bNNqleWcOje0YF7de9DwqdrUzJf1M2sR/view?usp=drivesdk|20 DE JULIO|ISLA CANELA",
+      "https://drive.google.com/file/d/17E34UQr4c2LQaQM0bOzXRFZ6U_bubkzZ/view?usp=drivesdk|20 DE JULIO|ISLA CANELA",
+      "https://drive.google.com/file/d/12riSRu1LiHUbjA1LrXlpWHuuBfO6r8_q/view?usp=drivesdk|20 DE JULIO|ISLA CANELA",
+      "https://drive.google.com/file/d/12cXyD76yvM-2RXZ6yXR_mSFnRZvYwnuR/view?usp=drivesdk|30 DE JULIO|ISLA CANELA",
+      "https://drive.google.com/file/d/1pRfjrKyi1aJLcU608dNhK-vlX3MIvWir/view?usp=drivesdk|30 DE JULIO|ISLA CANELA",
+      "https://drive.google.com/file/d/1HXzJZJddJgIev3YTLYgY5wD39kf4_bna/view?usp=drivesdk|9 DE AGOSTO|ISLANTILLA",
+      "https://drive.google.com/file/d/1ntARvAeelT4UDGmAZdzVjXniMTte5GMP/view?usp=drivesdk|17 DE AGOSTO|SEVILLA",
+      "https://drive.google.com/file/d/1k2oQIgjqAFr5kCfcesma7wWd5UpYfMEP/view?usp=drivesdk#video|4 DE SEPTIEMBRE|SEVILLA",
+      "https://drive.google.com/file/d/1rVDb0_U8vTQ3JzDoK2AG09aU5GVfufeD/view?usp=drivesdk#video|4 DE SEPTIEMBRE|SEVILLA",
+      "https://drive.google.com/file/d/17rPjG6r-2qFk3oGyX0yFKBSKu29NjSWI/view?usp=sharing|7 DE DICIEMBRE|SEVILLA",
+      "https://drive.google.com/file/d/1NzhXXKlPJItRCWGGlDlq0JtCpH59456L/view?usp=sharing|5 DE DICIEMBRE|HARRY POTTER",
+      "https://drive.google.com/file/d/1S9H4xAW-ewWoyw9u9QrXjCjHfe7idb-f/view?usp=sharing|8 DE DICIEMBRE|SEVILLA",
+      "https://drive.google.com/file/d/1mH90VN_0OQSM90NMTHLQMzcVNPzVvVTm/view?usp=sharing|5 DE DICIEMBRE|HARRY POTTER",
+      "https://drive.google.com/file/d/1fP1U3CirouEyTKtl2P_BbOY6kBkGXr-u/view?usp=sharing#video|12 DE OCTUBRE|BADAJOZ",
+      "https://drive.google.com/file/d/1m2_QGQj2-jV9VtrulR4gogTD37WVFahl/view?usp=sharing#video|12 DE OCTUBRE|BADAJOZ",
+      "https://drive.google.com/file/d/1mMGE1OUx61ELZp0s7wnh2Iv_55VjuGu3/view?usp=sharing#video|5 DE DICIEMBRE|HARRY POTTER",
+      "https://drive.google.com/file/d/1iB1dwujcox4Fo6FQ3dURWaei569N9LL_/view?usp=sharing#video|7 DE DICIEMBRE|SEVILLA",
+      "https://drive.google.com/file/d/1JUJ9SVFTsouFDPu7GsWDAjEdVQsUVgF-/view?usp=drivesdk|7 DE AGOSTO|ISLANTILLA",
+      "https://drive.google.com/file/d/1eC-Lmf1PgcZkn462Mfrf5mewy30VCLea/view?usp=drivesdk|10 DE SEPTIEMBRE|SEVILLA",
+      "https://drive.google.com/file/d/1G4HCxpLp0CG2Zxe7VpEQ_-STzqsCJUJp/view?usp=drivesdk#video|10 DE SEPTIEMBRE|SEVILLA",
+      "https://drive.google.com/file/d/1sZVHTYR5p50tGYBz_PmpwZlp797W8Z_m/view?usp=drivesdk#video|10 DE SEPTIEMBRE|SEVILLA",
+      "https://drive.google.com/file/d/1_xSita1WYvzB0anc0ieqT4kWL_r75R4K/view?usp=drivesdk|10 DE SEPTIEMBRE|SEVILLA",
+      "https://drive.google.com/file/d/1WmGTZfX3VmHOyIdUQeYG3mwgNzJKvc9l/view?usp=drivesdk|10 DE SEPTIEMBRE|SEVILLA",
+      "https://drive.google.com/file/d/1WXPev_9TzDxDl9I9yU0MhPhPLryn-lgH/view?usp=drivesdk|10 DE SEPTIEMBRE|SEVILLA",
+      "https://drive.google.com/file/d/1QWF-23eUn9Mn22gWC0J3zspGFEndbQbj/view?usp=drivesdk#video|27 DE SEPTIEMBRE|SEVILLA",
+      "https://drive.google.com/file/d/1eJ5I4HEoFvFUFFy-doAN2oqgGlDtNzJC/view?usp=drivesdk|4 DE OCTUBRE|",
+      "https://drive.google.com/file/d/1i_BI8XExG7rV8HEBLdVOd_IN6L1oocyz/view?usp=drivesdk|4 DE OCTUBRE|",
+      "https://drive.google.com/file/d/1fTB6mbppdaJhmxhz2Sx5eTLAr_vqMM3D/view?usp=drivesdk|4 DE OCTUBRE|",
+      "https://drive.google.com/file/d/1JnN5-6VEP2eJe-YunYrxOXREZhONc_zL/view?usp=drivesdk#video|4 DE OCTUBRE|",
+      "https://drive.google.com/file/d/1fQb8CGNbRC0N5Sys2ZpNNwVM4sWomjqu/view?usp=drivesdk#video|4 DE OCTUBRE|",
+      "https://drive.google.com/file/d/11QRAkuR3QI97rjXL2q3Ij71fooGeYAEI/view?usp=drivesdk|11 DE OCTUBRE|BADAJOZ"
     ];
 
     function parsearItem(entrada) {
       const partes = entrada.split('|');
       const urlLimpia = partes[0].trim();
       const fecha = partes[1] ? partes[1].trim().toUpperCase() : "";
+      const dato = partes[2] ? partes[2].trim().toUpperCase() : "";
       const fileId = urlLimpia.split('/d/')[1].split('/')[0];
       const esVideo = urlLimpia.includes('#video');
       return {
         fileId,
         esVideo,
         fecha,
+        dato,
         thumbPrimaria: "https://drive.google.com/thumbnail?id=" + fileId + "&sz=w600",
         thumbRespaldo: "https://lh3.googleusercontent.com/d/" + fileId + "=w600",
         fullImgUrl: "https://lh3.googleusercontent.com/d/" + fileId + "=s0",
@@ -732,8 +745,19 @@
     };
     imgCartaExtraida.src = ganador.thumbPrimaria;
 
-    // Preparar contenido final en segundo plano
-    textoFecha.textContent = ganador.fecha;
+    // Mostrar fecha y ubicación/dato al lado si existe
+    textoFecha.textContent = '';
+    textoFecha.appendChild(document.createTextNode(ganador.fecha));
+    if (ganador.dato) {
+      const sep = document.createElement('span');
+      sep.className = 'separador-dato';
+      sep.textContent = '·';
+      const extra = document.createElement('span');
+      extra.className = 'dato-extra';
+      extra.textContent = ganador.dato;
+      textoFecha.appendChild(sep);
+      textoFecha.appendChild(extra);
+    }
 
     if (ganador.esVideo) {
       cajaVideoLimpio.style.display = 'flex';
