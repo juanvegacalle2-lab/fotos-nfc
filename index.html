@@ -32,6 +32,7 @@
       align-items: center;
       z-index: 40;
       overflow: hidden;
+      transition: opacity 0.6s ease;
     }
 
     #contenedor-portada {
@@ -80,11 +81,12 @@
       filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.2));
     }
 
-    /* Expansión del corazón hasta cubrir toda la pantalla */
+    /* Expansión suave del corazón sin fogonazo */
     #btn-corazon.expandiendo {
       animation: none !important;
-      transition: transform 0.85s cubic-bezier(0.4, 0, 0.2, 1);
-      transform: translate(-50%, -50%) scale(45) !important;
+      transition: transform 0.9s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.45s ease 0.45s;
+      transform: translate(-50%, -50%) scale(28) !important;
+      opacity: 0;
     }
 
     #contenedor-portada.sin-foto #btn-corazon {
@@ -95,7 +97,8 @@
       animation: latido-centro 1.6s infinite ease-in-out;
     }
     #contenedor-portada.sin-foto #btn-corazon.expandiendo {
-      transform: scale(45) !important;
+      transform: scale(28) !important;
+      opacity: 0;
     }
 
     @keyframes latido-superpuesto {
@@ -108,7 +111,7 @@
       50% { transform: scale(1.12); }
     }
 
-    /* 2. PANTALLA NEGRA CON TEXTO */
+    /* 2. PANTALLA NEGRA CON TEXTO EN MAYÚSCULAS */
     #pantalla-mensaje {
       position: fixed;
       inset: 0;
@@ -121,7 +124,7 @@
       z-index: 50;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.6s ease;
+      transition: opacity 0.65s ease;
     }
 
     #pantalla-mensaje.visible {
@@ -129,13 +132,14 @@
     }
 
     #texto-mensaje {
-      font-size: clamp(22px, 6vw, 30px);
-      font-weight: 400;
-      letter-spacing: 0.4px;
-      line-height: 1.4;
+      font-size: clamp(28px, 7.5vw, 42px);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      line-height: 1.35;
       color: #ffffff;
       opacity: 0;
-      transform: translateY(8px);
+      transform: translateY(10px);
       transition: opacity 0.8s ease, transform 0.8s ease;
     }
 
@@ -144,7 +148,7 @@
       transform: translateY(0);
     }
 
-    /* 3. RULETA DE FOTOS */
+    /* 3. RULETA DE FOTOS SIN HUECOS */
     #pantalla-ruleta {
       position: fixed;
       inset: 0;
@@ -164,19 +168,20 @@
       opacity: 1;
     }
 
-    /* Marcador sutil central de la ruleta */
     #marco-central {
       position: absolute;
       width: 210px;
       height: 280px;
-      border: 2px solid rgba(255, 255, 255, 0.35);
+      border: 2px solid rgba(255, 255, 255, 0.45);
       border-radius: 18px;
-      box-shadow: 0 0 30px rgba(255, 255, 255, 0.12);
+      box-shadow: 0 0 30px rgba(255, 255, 255, 0.15);
       pointer-events: none;
       z-index: 65;
     }
 
     #cinta-ruleta {
+      position: absolute;
+      left: 0;
       display: flex;
       align-items: center;
       gap: 18px;
@@ -189,7 +194,8 @@
       height: 264px;
       border-radius: 14px;
       overflow: hidden;
-      background-color: #141414;
+      background: linear-gradient(145deg, #1f1f1f, #121212);
+      border: 1px solid rgba(255, 255, 255, 0.08);
       display: flex;
       justify-content: center;
       align-items: center;
@@ -203,7 +209,7 @@
       display: block;
     }
 
-    /* 4. RESULTADO FINAL AMPLIADO CON HUECO INFERIOR PARA LA FECHA */
+    /* 4. RESULTADO FINAL AMPLIADO CON FECHA GRANDE EN MAYÚSCULAS */
     #pantalla-final {
       position: fixed;
       inset: 0;
@@ -225,7 +231,7 @@
 
     #contenedor-media-final {
       width: 100%;
-      height: calc(100vh - 64px);
+      height: calc(100vh - 76px);
       display: flex;
       justify-content: center;
       align-items: center;
@@ -256,7 +262,7 @@
 
     #barra-fecha {
       width: 100%;
-      height: 64px;
+      height: 76px;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -265,10 +271,11 @@
     }
 
     #texto-fecha {
-      font-size: 16px;
-      font-weight: 400;
-      letter-spacing: 1.2px;
-      color: rgba(255, 255, 255, 0.85);
+      font-size: clamp(22px, 5.5vw, 28px);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 2.5px;
+      color: #ffffff;
       opacity: 0;
       transform: translateY(6px);
       transition: opacity 0.6s ease 0.35s, transform 0.6s ease 0.35s;
@@ -296,7 +303,7 @@
 
   <!-- 2. Pantalla negra con frase -->
   <div id="pantalla-mensaje">
-    <p id="texto-mensaje">Por si me echas de menos...</p>
+    <p id="texto-mensaje">POR SI ME ECHAS DE MENOS...</p>
   </div>
 
   <!-- 3. Ruleta -->
@@ -319,70 +326,69 @@
   <script>
     const PORTADA_DRIVE = "https://drive.google.com/file/d/1ySOKQjEi8xhzTVyNDaFFiRWu-AaELA1l/view?usp=drive_link";
 
-    // Añade |Día de mes al final de cada enlace para mostrarlo abajo (ej: ...drivesdk|12 de octubre)
     const urls = [
-      "https://drive.google.com/file/d/15TWaXR_g1xqtusRXHwi6zZi8eIi1m6FA/view?usp=drivesdk |3 de Octubre",
-      "https://drive.google.com/file/d/1R3f2ZWox8_Iy69fU3PPXoDLQO4umMANA/view?usp=drivesdk |4 de Octubre",
-      "https://drive.google.com/file/d/13lLHKh2RTSN8uQlFed8opMx5nVgSUdqC/view?usp=drivesdk |20 de Julio",
-      "https://drive.google.com/file/d/1rLoKsanJau6-hg_3X0XMzxvJzzVpuzWd/view?usp=drivesdk |21 de Julio",
-      "https://drive.google.com/file/d/1X_CAxPn9JzC3IT856TqnlmAGG0guoS42/view?usp=drivesdk |28 de Marzo",
-      "https://drive.google.com/file/d/1--xGWLngLy2pUcckFH9nM4E9hLBMWCe0/view?usp=drivesdk |30 de Marzo",
-      "https://drive.google.com/file/d/1DIAGqETJFQ9gs0d2L3fGLAjI-ktUjlkh/view?usp=drivesdk |30 de Marzo",
-      "https://drive.google.com/file/d/1X5DEb526myUvpEhCf0UOoEpgXhsLIvV5/view?usp=drivesdk |23 de Abril",
-      "https://drive.google.com/file/d/1xRDQIsL9mnSivq3VzLX78NXf_1hb1BGo/view?usp=drivesdk |23 de Abril",
-      "https://drive.google.com/file/d/1IBTPMep7oSa0LzxCaR_-7dZBCmCSY7nJ/view?usp=drivesdk |23 de Abril",
-      "https://drive.google.com/file/d/1cyQSHsbBhLHxVnwNvQrBk1vPe0IhJTfv/view?usp=drivesdk |23 de Abril",
-      "https://drive.google.com/file/d/1jyYtUYBDfI_ThR49WGlqo8VCT7gAajAy/view?usp=drivesdk |24 de Abril",
-      "https://drive.google.com/file/d/1ivx_NuOJjgMJNZgufodfPen78Zlr_RYI/view?usp=drivesdk |24 de Abril",
-      "https://drive.google.com/file/d/1kUetap3HaPG_wdNdTWTCdPoSUSsZY994/view?usp=drivesdk |13 de Junio",
-      "https://drive.google.com/file/d/1YKJXDq47cVD6CkFPF3tqMsfQ9eOeHK1o/view?usp=drivesdk |13 de Junio",
-      "https://drive.google.com/file/d/1Fo59ucA300TimFCRHdFJqm4dYHX3T7oa/view?usp=drivesdk |31 de Marzo",
-      "https://drive.google.com/file/d/1sXA3GoCMAf0hBN3wfIZE0TCNKxaRJqIY/view?usp=drivesdk |20 de Julio",
-      "https://drive.google.com/file/d/1bNNqleWcOje0YF7de9DwqdrUzJf1M2sR/view?usp=drivesdk |3 de octubre",
-      "https://drive.google.com/file/d/17E34UQr4c2LQaQM0bOzXRFZ6U_bubkzZ/view?usp=drivesdk |3 de octubre",
-      "https://drive.google.com/file/d/12riSRu1LiHUbjA1LrXlpWHuuBfO6r8_q/view?usp=drivesdk |3 de octubre",
-      "https://drive.google.com/file/d/12cXyD76yvM-2RXZ6yXR_mSFnRZvYwnuR/view?usp=drivesdk |3 de octubre",
-      "https://drive.google.com/file/d/1pRfjrKyi1aJLcU608dNhK-vlX3MIvWir/view?usp=drivesdk |3 de octubre",
-      "https://drive.google.com/file/d/1HXzJZJddJgIev3YTLYgY5wD39kf4_bna/view?usp=drivesdk |3 de octubre",
-      "https://drive.google.com/file/d/1ntARvAeelT4UDGmAZdzVjXniMTte5GMP/view?usp=drivesdk |3 de octubre",
-      "https://drive.google.com/file/d/1k2oQIgjqAFr5kCfcesma7wWd5UpYfMEP/view?usp=drivesdk#video |3 de octubre",
-      "https://drive.google.com/file/d/1rVDb0_U8vTQ3JzDoK2AG09aU5GVfufeD/view?usp=drivesdk#video |3 de octubre",
-      "https://drive.google.com/file/d/17rPjG6r-2qFk3oGyX0yFKBSKu29NjSWI/view?usp=sharing |3 de octubre",
-      "https://drive.google.com/file/d/1NzhXXKlPJItRCWGGlDlq0JtCpH59456L/view?usp=sharing |3 de octubre",
-      "https://drive.google.com/file/d/1S9H4xAW-ewWoyw9u9QrXjCjHfe7idb-f/view?usp=sharing |3 de octubre",
-      "https://drive.google.com/file/d/1mH90VN_0OQSM90NMTHLQMzcVNPzVvVTm/view?usp=sharing |3 de octubre",
-      "https://drive.google.com/file/d/1TWwsXAfQt6-DCkuqfwk5RrD824cZCkaE/view?usp=sharing#video |3 de octubre",
-      "https://drive.google.com/file/d/1fP1U3CirouEyTKtl2P_BbOY6kBkGXr-u/view?usp=sharing#video |3 de octubre",
-      "https://drive.google.com/file/d/1m2_QGQj2-jV9VtrulR4gogTD37WVFahl/view?usp=sharing#video |3 de octubre",
-      "https://drive.google.com/file/d/1mMGE1OUx61ELZp0s7wnh2Iv_55VjuGu3/view?usp=sharing#video |3 de octubre",
-      "https://drive.google.com/file/d/1iB1dwujcox4Fo6FQ3dURWaei569N9LL_/view?usp=sharing#video |3 de octubre",
-      "https://drive.google.com/file/d/1JUJ9SVFTsouFDPu7GsWDAjEdVQsUVgF-/view?usp=drivesdk |3 de octubre",
-      "https://drive.google.com/file/d/1eC-Lmf1PgcZkn462Mfrf5mewy30VCLea/view?usp=drivesdk |3 de octubre",
-      "https://drive.google.com/file/d/1G4HCxpLp0CG2Zxe7VpEQ_-STzqsCJUJp/view?usp=drivesdk#video |3 de octubre",
-      "https://drive.google.com/file/d/1sZVHTYR5p50tGYBz_PmpwZlp797W8Z_m/view?usp=drivesdk#video |3 de octubre",
-      "https://drive.google.com/file/d/1_xSita1WYvzB0anc0ieqT4kWL_r75R4K/view?usp=drivesdk |3 de octubre",
-      "https://drive.google.com/file/d/1WmGTZfX3VmHOyIdUQeYG3mwgNzJKvc9l/view?usp=drivesdk |3 de octubre",
-      "https://drive.google.com/file/d/1WXPev_9TzDxDl9I9yU0MhPhPLryn-lgH/view?usp=drivesdk |3 de octubre",
-      "https://drive.google.com/file/d/1QWF-23eUn9Mn22gWC0J3zspGFEndbQbj/view?usp=drivesdk#video |3 de octubre",
-      "https://drive.google.com/file/d/1eJ5I4HEoFvFUFFy-doAN2oqgGlDtNzJC/view?usp=drivesdk |3 de octubre",
-      "https://drive.google.com/file/d/1i_BI8XExG7rV8HEBLdVOd_IN6L1oocyz/view?usp=drivesdk |3 de octubre",
-      "https://drive.google.com/file/d/1fTB6mbppdaJhmxhz2Sx5eTLAr_vqMM3D/view?usp=drivesdk |3 de octubre",
-      "https://drive.google.com/file/d/1JnN5-6VEP2eJe-YunYrxOXREZhONc_zL/view?usp=drivesdk#video |3 de octubre",
-      "https://drive.google.com/file/d/1fQb8CGNbRC0N5Sys2ZpNNwVM4sWomjqu/view?usp=drivesdk#video |3 de octubre",
-      "https://drive.google.com/file/d/11QRAkuR3QI97rjXL2q3Ij71fooGeYAEI/view?usp=drivesdk |3 de octubre"
+      "https://drive.google.com/file/d/15TWaXR_g1xqtusRXHwi6zZi8eIi1m6FA/view?usp=drivesdk|20 DE JULIO",
+      "https://drive.google.com/file/d/1R3f2ZWox8_Iy69fU3PPXoDLQO4umMANA/view?usp=drivesdk|21 DE JULIO",
+      "https://drive.google.com/file/d/13lLHKh2RTSN8uQlFed8opMx5nVgSUdqC/view?usp=drivesdk|3 DE OCTUBRE",
+      "https://drive.google.com/file/d/1rLoKsanJau6-hg_3X0XMzxvJzzVpuzWd/view?usp=drivesdk|4 DE OCTUBRE",
+      "https://drive.google.com/file/d/1X_CAxPn9JzC3IT856TqnlmAGG0guoS42/view?usp=drivesdk|28 DE MARZO",
+      "https://drive.google.com/file/d/1--xGWLngLy2pUcckFH9nM4E9hLBMWCe0/view?usp=drivesdk|30 DE MARZO",
+      "https://drive.google.com/file/d/1DIAGqETJFQ9gs0d2L3fGLAjI-ktUjlkh/view?usp=drivesdk|30 DE MARZO",
+      "https://drive.google.com/file/d/1X5DEb526myUvpEhCf0UOoEpgXhsLIvV5/view?usp=drivesdk|23 DE ABRIL",
+      "https://drive.google.com/file/d/1xRDQIsL9mnSivq3VzLX78NXf_1hb1BGo/view?usp=drivesdk|23 DE ABRIL",
+      "https://drive.google.com/file/d/1IBTPMep7oSa0LzxCaR_-7dZBCmCSY7nJ/view?usp=drivesdk|23 DE ABRIL",
+      "https://drive.google.com/file/d/1cyQSHsbBhLHxVnwNvQrBk1vPe0IhJTfv/view?usp=drivesdk|23 DE ABRIL",
+      "https://drive.google.com/file/d/1jyYtUYBDfI_ThR49WGlqo8VCT7gAajAy/view?usp=drivesdk|24 DE ABRIL",
+      "https://drive.google.com/file/d/1ivx_NuOJjgMJNZgufodfPen78Zlr_RYI/view?usp=drivesdk|24 DE ABRIL",
+      "https://drive.google.com/file/d/1kUetap3HaPG_wdNdTWTCdPoSUSsZY994/view?usp=drivesdk|13 DE JUNIO",
+      "https://drive.google.com/file/d/1YKJXDq47cVD6CkFPF3tqMsfQ9eOeHK1o/view?usp=drivesdk#video|13 DE JUNIO",
+      "https://drive.google.com/file/d/1Fo59ucA300TimFCRHdFJqm4dYHX3T7oa/view?usp=drivesdk|31 DE MARZO",
+      "https://drive.google.com/file/d/1sXA3GoCMAf0hBN3wfIZE0TCNKxaRJqIY/view?usp=drivesdk|20 DE JULIO",
+      "https://drive.google.com/file/d/1bNNqleWcOje0YF7de9DwqdrUzJf1M2sR/view?usp=drivesdk|20 DE JULIO",
+      "https://drive.google.com/file/d/17E34UQr4c2LQaQM0bOzXRFZ6U_bubkzZ/view?usp=drivesdk|20 DE JULIO",
+      "https://drive.google.com/file/d/12riSRu1LiHUbjA1LrXlpWHuuBfO6r8_q/view?usp=drivesdk|20 DE JULIO",
+      "https://drive.google.com/file/d/12cXyD76yvM-2RXZ6yXR_mSFnRZvYwnuR/view?usp=drivesdk|30 DE JULIO",
+      "https://drive.google.com/file/d/1pRfjrKyi1aJLcU608dNhK-vlX3MIvWir/view?usp=drivesdk|30 DE JULIO",
+      "https://drive.google.com/file/d/1HXzJZJddJgIev3YTLYgY5wD39kf4_bna/view?usp=drivesdk|9 DE AGOSTO",
+      "https://drive.google.com/file/d/1ntARvAeelT4UDGmAZdzVjXniMTte5GMP/view?usp=drivesdk|17 DE AGOSTO",
+      "https://drive.google.com/file/d/1k2oQIgjqAFr5kCfcesma7wWd5UpYfMEP/view?usp=drivesdk#video|4 DE SEPTIEMBRE",
+      "https://drive.google.com/file/d/1rVDb0_U8vTQ3JzDoK2AG09aU5GVfufeD/view?usp=drivesdk#video|4 DE SEPTIEMBRE",
+      "https://drive.google.com/file/d/17rPjG6r-2qFk3oGyX0yFKBSKu29NjSWI/view?usp=sharing|7 DE DICIEMBRE",
+      "https://drive.google.com/file/d/1NzhXXKlPJItRCWGGlDlq0JtCpH59456L/view?usp=sharing|5 DE DICIEMBRE",
+      "https://drive.google.com/file/d/1S9H4xAW-ewWoyw9u9QrXjCjHfe7idb-f/view?usp=sharing|8 DE DICIEMBRE",
+      "https://drive.google.com/file/d/1mH90VN_0OQSM90NMTHLQMzcVNPzVvVTm/view?usp=sharing|5 DE DICIEMBRE",
+      "https://drive.google.com/file/d/1fP1U3CirouEyTKtl2P_BbOY6kBkGXr-u/view?usp=sharing#video|12 DE OCTUBRE",
+      "https://drive.google.com/file/d/1m2_QGQj2-jV9VtrulR4gogTD37WVFahl/view?usp=sharing#video|12 DE OCTUBRE",
+      "https://drive.google.com/file/d/1mMGE1OUx61ELZp0s7wnh2Iv_55VjuGu3/view?usp=sharing#video|5 DE DICIEMBRE",
+      "https://drive.google.com/file/d/1iB1dwujcox4Fo6FQ3dURWaei569N9LL_/view?usp=sharing#video|7 DE DICIEMBRE",
+      "https://drive.google.com/file/d/1JUJ9SVFTsouFDPu7GsWDAjEdVQsUVgF-/view?usp=drivesdk|7 DE AGOSTO",
+      "https://drive.google.com/file/d/1eC-Lmf1PgcZkn462Mfrf5mewy30VCLea/view?usp=drivesdk|10 DE SEPTIEMBRE",
+      "https://drive.google.com/file/d/1G4HCxpLp0CG2Zxe7VpEQ_-STzqsCJUJp/view?usp=drivesdk#video|10 DE SEPTIEMBRE",
+      "https://drive.google.com/file/d/1sZVHTYR5p50tGYBz_PmpwZlp797W8Z_m/view?usp=drivesdk#video|10 DE SEPTIEMBRE",
+      "https://drive.google.com/file/d/1_xSita1WYvzB0anc0ieqT4kWL_r75R4K/view?usp=drivesdk|10 DE SEPTIEMBRE",
+      "https://drive.google.com/file/d/1WmGTZfX3VmHOyIdUQeYG3mwgNzJKvc9l/view?usp=drivesdk|10 DE SEPTIEMBRE",
+      "https://drive.google.com/file/d/1WXPev_9TzDxDl9I9yU0MhPhPLryn-lgH/view?usp=drivesdk|10 DE SEPTIEMBRE",
+      "https://drive.google.com/file/d/1QWF-23eUn9Mn22gWC0J3zspGFEndbQbj/view?usp=drivesdk#video|27 DE SEPTIEMBRE",
+      "https://drive.google.com/file/d/1eJ5I4HEoFvFUFFy-doAN2oqgGlDtNzJC/view?usp=drivesdk|4 DE OCTUBRE",
+      "https://drive.google.com/file/d/1i_BI8XExG7rV8HEBLdVOd_IN6L1oocyz/view?usp=drivesdk|4 DE OCTUBRE",
+      "https://drive.google.com/file/d/1fTB6mbppdaJhmxhz2Sx5eTLAr_vqMM3D/view?usp=drivesdk|4 DE OCTUBRE",
+      "https://drive.google.com/file/d/1JnN5-6VEP2eJe-YunYrxOXREZhONc_zL/view?usp=drivesdk#video|4 DE OCTUBRE",
+      "https://drive.google.com/file/d/1fQb8CGNbRC0N5Sys2ZpNNwVM4sWomjqu/view?usp=drivesdk#video|4 DE OCTUBRE",
+      "https://drive.google.com/file/d/11QRAkuR3QI97rjXL2q3Ij71fooGeYAEI/view?usp=drivesdk|11 DE OCTUBRE"
     ];
 
     function parsearItem(entrada) {
       const partes = entrada.split('|');
       const urlLimpia = partes[0].trim();
-      const fecha = partes[1] ? partes[1].trim() : "";
+      const fecha = partes[1] ? partes[1].trim().toUpperCase() : "";
       const fileId = urlLimpia.split('/d/')[1].split('/')[0];
       const esVideo = urlLimpia.includes('#video');
       return {
         fileId,
         esVideo,
         fecha,
-        thumbUrl: "https://lh3.googleusercontent.com/d/" + fileId + "=w500",
+        thumbPrimaria: "https://drive.google.com/thumbnail?id=" + fileId + "&sz=w400",
+        thumbRespaldo: "https://lh3.googleusercontent.com/d/" + fileId + "=w400",
         fullImgUrl: "https://lh3.googleusercontent.com/d/" + fileId + "=s0",
         previewUrl: "https://drive.google.com/file/d/" + fileId + "/preview"
       };
@@ -415,8 +421,8 @@
     imgPortada.onerror = probarSiguientePortada;
     imgPortada.src = rutasPortada[0];
 
-    // Selección aleatoria sin repetición
-    const STORAGE_KEY = 'fotos_pendientes_v49_final';
+    // Selección aleatoria sin repetición (48 archivos)
+    const STORAGE_KEY = 'fotos_pendientes_v48_fechas';
     let pendientes = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
 
     if (!Array.isArray(pendientes) || pendientes.length === 0 || pendientes.some(i => i >= urls.length)) {
@@ -445,45 +451,71 @@
       fotoFinal.style.display = 'block';
     }
 
-    // Construir las 22 cartas de la ruleta (la última es siempre el recuerdo ganador)
+    // Construir ruleta con cartas extra a izquierda y derecha para evitar bordes negros
     const cintaRuleta = document.getElementById('cinta-ruleta');
-    const TOTAL_CARTAS = 22;
+    const BUFFER_LADOS = 3;
+    const PASOS_GIRO = 20;
+    const INDICE_INICIO = BUFFER_LADOS;
+    const INDICE_FINAL = BUFFER_LADOS + PASOS_GIRO;
+    const TOTAL_CARTAS = INDICE_FINAL + 1 + BUFFER_LADOS;
+
     const ANCHO_CARTA = 196;
     const GAP_CARTA = 18;
     const PASO_CARTA = ANCHO_CARTA + GAP_CARTA;
 
     const indicesRuleta = [];
-    for (let i = 0; i < TOTAL_CARTAS - 1; i++) {
-      let idxAzar = Math.floor(Math.random() * urls.length);
-      if (i === TOTAL_CARTAS - 2 && idxAzar === indiceGanador) {
-        idxAzar = (idxAzar + 1) % urls.length;
+    for (let i = 0; i < TOTAL_CARTAS; i++) {
+      if (i === INDICE_FINAL) {
+        indicesRuleta.push(indiceGanador);
+      } else {
+        let idxAzar = Math.floor(Math.random() * urls.length);
+        if ((i === INDICE_FINAL - 1 || i === INDICE_FINAL + 1) && idxAzar === indiceGanador) {
+          idxAzar = (idxAzar + 1) % urls.length;
+        }
+        indicesRuleta.push(idxAzar);
       }
-      indicesRuleta.push(idxAzar);
     }
-    indicesRuleta.push(indiceGanador);
 
     indicesRuleta.forEach((idx) => {
       const item = parsearItem(urls[idx]);
       const carta = document.createElement('div');
       carta.className = 'carta-ruleta';
+
       const img = document.createElement('img');
       img.referrerPolicy = 'no-referrer';
-      img.src = item.thumbUrl;
-      img.alt = '';
+      img.loading = 'eager';
+      img.decoding = 'async';
+
+      let usoRespaldo = false;
+      img.onload = function() {
+        if (!usoRespaldo && img.naturalWidth <= 10) {
+          usoRespaldo = true;
+          img.src = item.thumbRespaldo;
+        }
+      };
+      img.onerror = function() {
+        if (!usoRespaldo) {
+          usoRespaldo = true;
+          img.src = item.thumbRespaldo;
+        } else {
+          img.style.display = 'none';
+        }
+      };
+      img.src = item.thumbPrimaria;
+
       carta.appendChild(img);
       cintaRuleta.appendChild(carta);
     });
 
-    // Posición inicial (carta 0 centrada) y final (carta 21 centrada)
     function calcularDesplazamiento(indiceCarta) {
       const centroPantalla = window.innerWidth / 2;
       const centroCarta = indiceCarta * PASO_CARTA + ANCHO_CARTA / 2;
       return centroPantalla - centroCarta;
     }
 
-    cintaRuleta.style.transform = `translateX(${calcularDesplazamiento(0)}px)`;
+    cintaRuleta.style.transform = `translateX(${calcularDesplazamiento(INDICE_INICIO)}px)`;
 
-    // Secuencia al pulsar el corazón
+    // Secuencia animada al pulsar el corazón
     const btnCorazon = document.getElementById('btn-corazon');
     const pantallaCorazon = document.getElementById('pantalla-corazon');
     const pantallaMensaje = document.getElementById('pantalla-mensaje');
@@ -497,22 +529,22 @@
       if (iniciado) return;
       iniciado = true;
 
-      // Paso 1: El corazón se amplía hasta cubrir toda la pantalla
+      // Paso 1: El corazón crece y se funde suavemente hacia negro sin fogonazo
       btnCorazon.classList.add('expandiendo');
 
-      // Paso 2: Pantalla negra y aparece "Por si me echas de menos..."
+      // Paso 2: Aparece el mensaje en mayúsculas
       setTimeout(() => {
         pantallaMensaje.classList.add('visible');
-        pantallaCorazon.style.display = 'none';
         setTimeout(() => {
+          pantallaCorazon.style.display = 'none';
           textoMensaje.classList.add('mostrar');
-        }, 120);
-      }, 750);
+        }, 250);
+      }, 650);
 
-      // Paso 3: Se desvanece el texto y empieza la ruleta decelerando
+      // Paso 3: Se oculta el mensaje y gira la ruleta
       setTimeout(() => {
         textoMensaje.classList.remove('mostrar');
-      }, 2900);
+      }, 3000);
 
       setTimeout(() => {
         pantallaRuleta.classList.add('visible');
@@ -521,12 +553,12 @@
         requestAnimationFrame(() => {
           requestAnimationFrame(() => {
             cintaRuleta.style.transition = 'transform 4.2s cubic-bezier(0.1, 0.88, 0.2, 1)';
-            cintaRuleta.style.transform = `translateX(${calcularDesplazamiento(TOTAL_CARTAS - 1)}px)`;
+            cintaRuleta.style.transform = `translateX(${calcularDesplazamiento(INDICE_FINAL)}px)`;
           });
         });
-      }, 3500);
+      }, 3650);
 
-      // Paso 4: La ruleta se detiene y el recuerdo ganador se amplía dejando el hueco para la fecha
+      // Paso 4: Se detiene la ruleta y se amplía el recuerdo con la fecha abajo
       setTimeout(() => {
         pantallaFinal.classList.add('visible');
         requestAnimationFrame(() => {
@@ -537,7 +569,7 @@
         setTimeout(() => {
           pantallaRuleta.style.display = 'none';
         }, 500);
-      }, 7950);
+      }, 8100);
     });
   </script>
 </body>
