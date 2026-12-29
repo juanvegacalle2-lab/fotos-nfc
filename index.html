@@ -183,7 +183,6 @@
       transition: opacity 0.35s ease;
     }
 
-    /* Diseño de cada sobre rojo horizontal sellado con corazón blanco */
     .sobre-ruleta {
       position: relative;
       flex-shrink: 0;
@@ -222,7 +221,7 @@
       display: block;
     }
 
-    /* 3B. ESCENA INTERACTIVA DE APERTURA DEL SOBRE ELEGIDO */
+    /* 3B. ESCENA DE APERTURA DEL SOBRE ELEGIDO */
     #escena-apertura {
       position: fixed;
       inset: 0;
@@ -249,7 +248,6 @@
       transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease;
     }
 
-    /* Parte trasera interior del sobre */
     #sobre-fondo {
       position: absolute;
       inset: 0;
@@ -259,7 +257,6 @@
       z-index: 1;
     }
 
-    /* Foto/recuerdo escondido dentro del sobre que saldrá hacia arriba */
     #carta-extraida {
       position: absolute;
       left: 14px;
@@ -283,12 +280,10 @@
       display: block;
     }
 
-    /* Cuando se saca del sobre */
     #escena-apertura.sacando #carta-extraida {
       transform: translateY(-132px) scale(1.04);
     }
 
-    /* Bolsillo delantero del sobre (tapa la parte baja de la foto mientras sale) */
     #sobre-bolsillo {
       position: absolute;
       inset: 0;
@@ -304,7 +299,6 @@
       display: block;
     }
 
-    /* Solapa superior triangular que se abre hacia arriba en 3D */
     #sobre-solapa {
       position: absolute;
       top: 0;
@@ -330,7 +324,6 @@
       z-index: 1;
     }
 
-    /* Sello de corazón blanco en el centro del sobre */
     #sello-corazon-principal {
       position: absolute;
       left: 50%;
@@ -400,6 +393,7 @@
       display: none;
     }
 
+    /* Contenedor limpio del vídeo sin controles externos */
     #caja-video-limpio {
       position: relative;
       width: 100%;
@@ -418,6 +412,13 @@
       border-radius: 10px;
       display: block;
       cursor: pointer;
+    }
+
+    /* Ajuste específico para vídeos horizontales en pantalla móvil vertical */
+    #caja-video-limpio.video-horizontal #video-nativo {
+      width: 100%;
+      height: auto;
+      max-height: 100%;
     }
 
     #btn-play-unico {
@@ -465,6 +466,13 @@
       border: none;
       border-radius: 10px;
       display: none;
+    }
+
+    #video-fallback.video-horizontal {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 9;
+      max-height: 100%;
     }
 
     #barra-fecha {
@@ -530,13 +538,9 @@
 
       <div id="sobre-bolsillo">
         <svg viewBox="0 0 260 174" preserveAspectRatio="none">
-          <!-- Pliegue izquierdo -->
           <polygon points="0,0 138,94 0,174" fill="#991b1b" />
-          <!-- Pliegue derecho -->
           <polygon points="260,0 122,94 260,174" fill="#881616" />
-          <!-- Pliegue inferior -->
           <polygon points="0,174 130,84 260,174" fill="#b91c1c" />
-          <!-- Líneas sutiles de relieve -->
           <polyline points="0,174 130,84 260,174" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1.5" />
         </svg>
       </div>
@@ -694,13 +698,30 @@
 
     const ganador = parsearItem(urls[indiceGanador]);
 
-    // Precargar la imagen previa dentro del sobre que se va a abrir
+    // Preparar referencias del visor final
+    const fotoFinal = document.getElementById('foto-final');
+    const cajaVideoLimpio = document.getElementById('caja-video-limpio');
+    const videoNativo = document.getElementById('video-nativo');
+    const btnPlayUnico = document.getElementById('btn-play-unico');
+    const videoFallback = document.getElementById('video-fallback');
+    const textoFecha = document.getElementById('texto-fecha');
+
+    function marcarOrientacionHorizontal() {
+      cajaVideoLimpio.classList.add('video-horizontal');
+      videoFallback.classList.add('video-horizontal');
+    }
+
+    // Precargar la imagen previa dentro del sobre y detectar si es horizontal
     const imgCartaExtraida = document.getElementById('img-carta-extraida');
     let usoRespaldoSobre = false;
     imgCartaExtraida.onload = function() {
       if (!usoRespaldoSobre && imgCartaExtraida.naturalWidth <= 10) {
         usoRespaldoSobre = true;
         imgCartaExtraida.src = ganador.thumbRespaldo;
+        return;
+      }
+      if (imgCartaExtraida.naturalWidth > imgCartaExtraida.naturalHeight) {
+        marcarOrientacionHorizontal();
       }
     };
     imgCartaExtraida.onerror = function() {
@@ -712,18 +733,17 @@
     imgCartaExtraida.src = ganador.thumbPrimaria;
 
     // Preparar contenido final en segundo plano
-    const fotoFinal = document.getElementById('foto-final');
-    const cajaVideoLimpio = document.getElementById('caja-video-limpio');
-    const videoNativo = document.getElementById('video-nativo');
-    const btnPlayUnico = document.getElementById('btn-play-unico');
-    const videoFallback = document.getElementById('video-fallback');
-    const textoFecha = document.getElementById('texto-fecha');
-
     textoFecha.textContent = ganador.fecha;
 
     if (ganador.esVideo) {
       cajaVideoLimpio.style.display = 'flex';
       videoNativo.poster = ganador.fullImgUrl;
+
+      videoNativo.addEventListener('loadedmetadata', () => {
+        if (videoNativo.videoWidth > videoNativo.videoHeight) {
+          marcarOrientacionHorizontal();
+        }
+      });
 
       let intentoStream = 0;
       videoNativo.onerror = function() {
@@ -873,12 +893,10 @@
 
           setTimeout(() => {
             pantallaRuleta.style.display = 'none';
-            // Abre la solapa del sobre y deshace el sello de corazón
             escenaApertura.classList.add('abierto');
           }, 300);
 
           setTimeout(() => {
-            // Saca la foto hacia arriba desde dentro del sobre
             escenaApertura.classList.add('sacando');
           }, 950);
 
