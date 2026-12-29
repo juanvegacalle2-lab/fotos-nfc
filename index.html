@@ -136,7 +136,7 @@
       transform: translateY(0);
     }
 
-    /* 3. RULETA DE FOTOS SIN HUECOS Y CENTRADA */
+    /* 3. RULETA DE SOBRES ROJOS HORIZONTALES */
     #pantalla-ruleta {
       position: fixed;
       inset: 0;
@@ -161,45 +161,199 @@
       left: 50%;
       top: 50%;
       transform: translate(-50%, -50%);
-      width: 208px;
-      height: 276px;
-      border: 2px solid rgba(255, 255, 255, 0.5);
-      border-radius: 18px;
-      box-shadow: 0 0 30px rgba(255, 255, 255, 0.15);
+      width: 244px;
+      height: 168px;
+      border: 2px solid rgba(255, 255, 255, 0.42);
+      border-radius: 16px;
+      box-shadow: 0 0 28px rgba(220, 38, 38, 0.25);
       pointer-events: none;
       z-index: 65;
+      transition: opacity 0.35s ease;
     }
 
     #cinta-ruleta {
       position: absolute;
       left: 0;
       top: 50%;
-      margin-top: -132px;
+      margin-top: -78px;
       display: flex;
       align-items: center;
-      gap: 18px;
+      gap: 22px;
       will-change: transform;
+      transition: opacity 0.35s ease;
     }
 
-    .carta-ruleta {
+    /* Diseño de cada sobre rojo horizontal sellado con corazón blanco */
+    .sobre-ruleta {
+      position: relative;
       flex-shrink: 0;
-      width: 196px;
-      height: 264px;
-      border-radius: 14px;
+      width: 232px;
+      height: 156px;
+      border-radius: 12px;
+      background: linear-gradient(155deg, #c81e1e 0%, #991b1b 60%, #7f1d1d 100%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.75);
       overflow: hidden;
-      background: linear-gradient(145deg, #1f1f1f, #121212);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .sobre-ruleta svg.trazos-sobre {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .sello-corazon-mini {
+      position: absolute;
+      left: 50%;
+      top: 56%;
+      transform: translate(-50%, -50%);
+      width: 34px;
+      height: 34px;
+      filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.35));
+      z-index: 2;
+    }
+
+    .sello-corazon-mini svg {
+      width: 100%;
+      height: 100%;
+      fill: #ffffff;
+      display: block;
+    }
+
+    /* 3B. ESCENA INTERACTIVA DE APERTURA DEL SOBRE ELEGIDO */
+    #escena-apertura {
+      position: fixed;
+      inset: 0;
+      background-color: #000000;
       display: flex;
       justify-content: center;
       align-items: center;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7);
+      z-index: 68;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
     }
 
-    .carta-ruleta img {
+    #escena-apertura.visible {
+      opacity: 1;
+    }
+
+    #sobre-3d {
+      position: relative;
+      width: 260px;
+      height: 174px;
+      perspective: 900px;
+      transform: translateY(36px);
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease;
+    }
+
+    /* Parte trasera interior del sobre */
+    #sobre-fondo {
+      position: absolute;
+      inset: 0;
+      border-radius: 14px;
+      background: #6b1414;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.85);
+      z-index: 1;
+    }
+
+    /* Foto/recuerdo escondido dentro del sobre que saldrá hacia arriba */
+    #carta-extraida {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      top: 12px;
+      height: 148px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #141414;
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      z-index: 2;
+      transform: translateY(0) scale(0.96);
+      transition: transform 0.95s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    #carta-extraida img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
+    }
+
+    /* Cuando se saca del sobre */
+    #escena-apertura.sacando #carta-extraida {
+      transform: translateY(-132px) scale(1.04);
+    }
+
+    /* Bolsillo delantero del sobre (tapa la parte baja de la foto mientras sale) */
+    #sobre-bolsillo {
+      position: absolute;
+      inset: 0;
+      border-radius: 14px;
+      overflow: hidden;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    #sobre-bolsillo svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Solapa superior triangular que se abre hacia arriba en 3D */
+    #sobre-solapa {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 106px;
+      transform-origin: top center;
+      transform: rotateX(0deg);
+      transition: transform 0.75s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    #sobre-solapa svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35));
+    }
+
+    #escena-apertura.abierto #sobre-solapa {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    /* Sello de corazón blanco en el centro del sobre */
+    #sello-corazon-principal {
+      position: absolute;
+      left: 50%;
+      top: 56%;
+      transform: translate(-50%, -50%) scale(1);
+      width: 38px;
+      height: 38px;
+      z-index: 5;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.4));
+      transition: transform 0.35s ease, opacity 0.3s ease;
+      pointer-events: none;
+    }
+
+    #sello-corazon-principal svg {
+      width: 100%;
+      height: 100%;
+      fill: #ffffff;
+      display: block;
+    }
+
+    #escena-apertura.abierto #sello-corazon-principal {
+      transform: translate(-50%, -50%) scale(1.35);
+      opacity: 0;
     }
 
     /* 4. RESULTADO FINAL AMPLIADO CON FECHA GRANDE EN MAYÚSCULAS */
@@ -246,7 +400,6 @@
       display: none;
     }
 
-    /* Contenedor limpio del vídeo sin controles externos */
     #caja-video-limpio {
       position: relative;
       width: 100%;
@@ -267,7 +420,6 @@
       cursor: pointer;
     }
 
-    /* Botón único de Play centrado */
     #btn-play-unico {
       position: absolute;
       left: 50%;
@@ -361,10 +513,47 @@
     <p id="texto-mensaje">POR SI ME ECHAS DE MENOS...</p>
   </div>
 
-  <!-- 3. Ruleta -->
+  <!-- 3. Ruleta de sobres rojos horizontales -->
   <div id="pantalla-ruleta">
     <div id="marco-central"></div>
     <div id="cinta-ruleta"></div>
+  </div>
+
+  <!-- 3B. Animación de apertura del sobre y extracción de la foto -->
+  <div id="escena-apertura">
+    <div id="sobre-3d">
+      <div id="sobre-fondo"></div>
+
+      <div id="carta-extraida">
+        <img id="img-carta-extraida" referrerpolicy="no-referrer" alt="">
+      </div>
+
+      <div id="sobre-bolsillo">
+        <svg viewBox="0 0 260 174" preserveAspectRatio="none">
+          <!-- Pliegue izquierdo -->
+          <polygon points="0,0 138,94 0,174" fill="#991b1b" />
+          <!-- Pliegue derecho -->
+          <polygon points="260,0 122,94 260,174" fill="#881616" />
+          <!-- Pliegue inferior -->
+          <polygon points="0,174 130,84 260,174" fill="#b91c1c" />
+          <!-- Líneas sutiles de relieve -->
+          <polyline points="0,174 130,84 260,174" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1.5" />
+        </svg>
+      </div>
+
+      <div id="sobre-solapa">
+        <svg viewBox="0 0 260 106" preserveAspectRatio="none">
+          <polygon points="0,0 260,0 130,102" fill="#dc2626" />
+          <polyline points="0,0 130,102 260,0" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" />
+        </svg>
+      </div>
+
+      <div id="sello-corazon-principal">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+      </div>
+    </div>
   </div>
 
   <!-- 4. Foto o vídeo final ampliado + fecha -->
@@ -450,8 +639,8 @@
         fileId,
         esVideo,
         fecha,
-        thumbPrimaria: "https://drive.google.com/thumbnail?id=" + fileId + "&sz=w400",
-        thumbRespaldo: "https://lh3.googleusercontent.com/d/" + fileId + "=w400",
+        thumbPrimaria: "https://drive.google.com/thumbnail?id=" + fileId + "&sz=w600",
+        thumbRespaldo: "https://lh3.googleusercontent.com/d/" + fileId + "=w600",
         fullImgUrl: "https://lh3.googleusercontent.com/d/" + fileId + "=s0",
         videoStreams: [
           "https://lh3.googleusercontent.com/d/" + fileId + "=m22",
@@ -505,6 +694,23 @@
 
     const ganador = parsearItem(urls[indiceGanador]);
 
+    // Precargar la imagen previa dentro del sobre que se va a abrir
+    const imgCartaExtraida = document.getElementById('img-carta-extraida');
+    let usoRespaldoSobre = false;
+    imgCartaExtraida.onload = function() {
+      if (!usoRespaldoSobre && imgCartaExtraida.naturalWidth <= 10) {
+        usoRespaldoSobre = true;
+        imgCartaExtraida.src = ganador.thumbRespaldo;
+      }
+    };
+    imgCartaExtraida.onerror = function() {
+      if (!usoRespaldoSobre) {
+        usoRespaldoSobre = true;
+        imgCartaExtraida.src = ganador.thumbRespaldo;
+      }
+    };
+    imgCartaExtraida.src = ganador.thumbPrimaria;
+
     // Preparar contenido final en segundo plano
     const fotoFinal = document.getElementById('foto-final');
     const cajaVideoLimpio = document.getElementById('caja-video-limpio');
@@ -525,7 +731,6 @@
         if (intentoStream < ganador.videoStreams.length) {
           videoNativo.src = ganador.videoStreams[intentoStream];
         } else {
-          // Respaldo automático si algún dispositivo bloquea el stream directo
           cajaVideoLimpio.style.display = 'none';
           videoFallback.src = ganador.previewUrl;
           videoFallback.style.display = 'block';
@@ -563,74 +768,50 @@
       fotoFinal.style.display = 'block';
     }
 
-    // Construir ruleta con 10 cartas extra a cada lado para cubrir pantallas anchas sin huecos
+    // Construir ruleta de sobres rojos horizontales con sello de corazón blanco
     const cintaRuleta = document.getElementById('cinta-ruleta');
     const BUFFER_LADOS = 10;
     const PASOS_GIRO = 20;
     const INDICE_INICIO = BUFFER_LADOS;
     const INDICE_FINAL = BUFFER_LADOS + PASOS_GIRO;
-    const TOTAL_CARTAS = INDICE_FINAL + 1 + BUFFER_LADOS;
+    const TOTAL_SOBRES = INDICE_FINAL + 1 + BUFFER_LADOS;
 
-    const indicesRuleta = [];
-    for (let i = 0; i < TOTAL_CARTAS; i++) {
-      if (i === INDICE_FINAL) {
-        indicesRuleta.push(indiceGanador);
-      } else {
-        let idxAzar = Math.floor(Math.random() * urls.length);
-        if ((i === INDICE_FINAL - 1 || i === INDICE_FINAL + 1) && idxAzar === indiceGanador) {
-          idxAzar = (idxAzar + 1) % urls.length;
-        }
-        indicesRuleta.push(idxAzar);
-      }
+    const sobresDOM = [];
+    for (let i = 0; i < TOTAL_SOBRES; i++) {
+      const sobre = document.createElement('div');
+      sobre.className = 'sobre-ruleta';
+      sobre.innerHTML = `
+        <svg class="trazos-sobre" viewBox="0 0 232 156" preserveAspectRatio="none">
+          <polygon points="0,156 116,76 232,156" fill="rgba(0,0,0,0.14)" />
+          <polyline points="0,156 116,76 232,156" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="1.2" />
+          <polygon points="0,0 232,0 116,90" fill="#dc2626" />
+          <polyline points="0,0 116,90 232,0" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.4" />
+        </svg>
+        <div class="sello-corazon-mini">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+          </svg>
+        </div>
+      `;
+      cintaRuleta.appendChild(sobre);
+      sobresDOM.push(sobre);
     }
 
-    const cartasDOM = [];
-    indicesRuleta.forEach((idx) => {
-      const item = parsearItem(urls[idx]);
-      const carta = document.createElement('div');
-      carta.className = 'carta-ruleta';
-
-      const img = document.createElement('img');
-      img.referrerPolicy = 'no-referrer';
-      img.loading = 'eager';
-      img.decoding = 'async';
-
-      let usoRespaldo = false;
-      img.onload = function() {
-        if (!usoRespaldo && img.naturalWidth <= 10) {
-          usoRespaldo = true;
-          img.src = item.thumbRespaldo;
-        }
-      };
-      img.onerror = function() {
-        if (!usoRespaldo) {
-          usoRespaldo = true;
-          img.src = item.thumbRespaldo;
-        } else {
-          img.style.display = 'none';
-        }
-      };
-      img.src = item.thumbPrimaria;
-
-      carta.appendChild(img);
-      cintaRuleta.appendChild(carta);
-      cartasDOM.push(carta);
-    });
-
-    function calcularDesplazamientoExacto(indiceCarta) {
-      const carta = cartasDOM[indiceCarta];
+    function calcularDesplazamientoExacto(indiceSobre) {
+      const sobre = sobresDOM[indiceSobre];
       const centroPantalla = document.documentElement.clientWidth / 2;
-      const centroCarta = carta.offsetLeft + carta.offsetWidth / 2;
-      return centroPantalla - centroCarta;
+      const centroSobre = sobre.offsetLeft + sobre.offsetWidth / 2;
+      return centroPantalla - centroSobre;
     }
 
     cintaRuleta.style.transform = `translateX(${calcularDesplazamientoExacto(INDICE_INICIO)}px)`;
 
-    // Secuencia animada al pulsar el corazón
+    // Secuencia animada completa
     const btnCorazon = document.getElementById('btn-corazon');
     const pantallaCorazon = document.getElementById('pantalla-corazon');
     const textoMensaje = document.getElementById('texto-mensaje');
     const pantallaRuleta = document.getElementById('pantalla-ruleta');
+    const escenaApertura = document.getElementById('escena-apertura');
     const pantallaFinal = document.getElementById('pantalla-final');
 
     let iniciado = false;
@@ -668,7 +849,7 @@
           textoMensaje.classList.add('mostrar');
         }, 550);
 
-        // Paso 3: Se oculta el mensaje y gira la ruleta centrada
+        // Paso 3: Se oculta el mensaje y gira la ruleta de sobres rojos
         setTimeout(() => {
           textoMensaje.classList.remove('mostrar');
         }, 2700);
@@ -686,17 +867,33 @@
           });
         }, 3350);
 
-        // Paso 4: Se detiene la ruleta y se amplía el recuerdo con la fecha abajo
+        // Paso 4: Se detiene en el sobre elegido, se abre la solapa y sale el recuerdo de dentro
         setTimeout(() => {
-          pantallaFinal.classList.add('visible');
-          requestAnimationFrame(() => {
-            requestAnimationFrame(() => {
-              pantallaFinal.classList.add('ampliado');
-            });
-          });
+          escenaApertura.classList.add('visible');
+
           setTimeout(() => {
             pantallaRuleta.style.display = 'none';
-          }, 500);
+            // Abre la solapa del sobre y deshace el sello de corazón
+            escenaApertura.classList.add('abierto');
+          }, 300);
+
+          setTimeout(() => {
+            // Saca la foto hacia arriba desde dentro del sobre
+            escenaApertura.classList.add('sacando');
+          }, 950);
+
+          // Paso 5: El recuerdo extraído se amplía hasta cubrir casi toda la pantalla con la fecha abajo
+          setTimeout(() => {
+            pantallaFinal.classList.add('visible');
+            requestAnimationFrame(() => {
+              requestAnimationFrame(() => {
+                pantallaFinal.classList.add('ampliado');
+              });
+            });
+            setTimeout(() => {
+              escenaApertura.style.display = 'none';
+            }, 500);
+          }, 2150);
         }, 7800);
       };
     });
