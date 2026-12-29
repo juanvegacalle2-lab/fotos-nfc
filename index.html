@@ -22,7 +22,7 @@
       -webkit-user-select: none;
     }
 
-    /* 1. PANTALLA INICIAL CON PORTADA Y CORAZÓN (capa superior que se disuelve a negro) */
+    /* 1. PANTALLA INICIAL CON PORTADA Y CORAZÓN */
     #pantalla-corazon {
       position: fixed;
       inset: 0;
@@ -32,10 +32,10 @@
       align-items: center;
       z-index: 55;
       overflow: hidden;
-      transition: opacity 0.85s ease;
+      transition: opacity 0.6s ease;
     }
 
-    #pantalla-corazon.desvanecer {
+    #pantalla-corazon.ocultar {
       opacity: 0;
       pointer-events: none;
     }
@@ -55,11 +55,6 @@
       max-height: 100vh;
       width: auto;
       height: auto;
-      transition: opacity 0.45s ease;
-    }
-
-    #pantalla-corazon.desvanecer #img-portada {
-      opacity: 0;
     }
 
     #btn-corazon {
@@ -81,6 +76,7 @@
       animation: latido-superpuesto 1.6s infinite ease-in-out;
       z-index: 56;
       transform-origin: center center;
+      will-change: transform;
     }
 
     #btn-corazon svg {
@@ -91,24 +87,12 @@
       filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.2));
     }
 
-    /* Se expande hacia los bordes disolviéndose en negro sin cegar la pantalla */
-    #btn-corazon.expandiendo {
-      animation: none !important;
-      transition: transform 0.85s cubic-bezier(0.25, 0.8, 0.25, 1), opacity 0.75s ease-out;
-      transform: translate(-50%, -50%) scale(16) !important;
-      opacity: 0;
-    }
-
     #contenedor-portada.sin-foto #btn-corazon {
       position: static;
       transform: none;
       width: 84px;
       height: 84px;
       animation: latido-centro 1.6s infinite ease-in-out;
-    }
-    #contenedor-portada.sin-foto #btn-corazon.expandiendo {
-      transform: scale(16) !important;
-      opacity: 0;
     }
 
     @keyframes latido-superpuesto {
@@ -121,7 +105,7 @@
       50% { transform: scale(1.12); }
     }
 
-    /* 2. PANTALLA NEGRA CON TEXTO EN MAYÚSCULAS (ya negra debajo para evitar destellos) */
+    /* 2. PANTALLA NEGRA CON TEXTO EN MAYÚSCULAS */
     #pantalla-mensaje {
       position: fixed;
       inset: 0;
@@ -152,7 +136,7 @@
       transform: translateY(0);
     }
 
-    /* 3. RULETA DE FOTOS SIN HUECOS */
+    /* 3. RULETA DE FOTOS SIN HUECOS Y CENTRADA */
     #pantalla-ruleta {
       position: fixed;
       inset: 0;
@@ -174,9 +158,12 @@
 
     #marco-central {
       position: absolute;
-      width: 210px;
-      height: 280px;
-      border: 2px solid rgba(255, 255, 255, 0.45);
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 208px;
+      height: 276px;
+      border: 2px solid rgba(255, 255, 255, 0.5);
       border-radius: 18px;
       box-shadow: 0 0 30px rgba(255, 255, 255, 0.15);
       pointer-events: none;
@@ -186,6 +173,8 @@
     #cinta-ruleta {
       position: absolute;
       left: 0;
+      top: 50%;
+      margin-top: -132px;
       display: flex;
       align-items: center;
       gap: 18px;
@@ -234,6 +223,7 @@
     }
 
     #contenedor-media-final {
+      position: relative;
       width: 100%;
       height: calc(100vh - 76px);
       display: flex;
@@ -256,7 +246,68 @@
       display: none;
     }
 
-    #video-final {
+    /* Contenedor limpio del vídeo sin controles externos */
+    #caja-video-limpio {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: none;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #video-nativo {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 10px;
+      display: block;
+      cursor: pointer;
+    }
+
+    /* Botón único de Play centrado */
+    #btn-play-unico {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.55);
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: opacity 0.25s ease, transform 0.2s ease;
+      z-index: 5;
+    }
+
+    #btn-play-unico:active {
+      transform: translate(-50%, -50%) scale(0.92);
+    }
+
+    #btn-play-unico.oculto {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #btn-play-unico svg {
+      width: 32px;
+      height: 32px;
+      fill: #ffffff;
+      margin-left: 4px;
+      display: block;
+    }
+
+    #video-fallback {
       width: 100%;
       height: 100%;
       border: none;
@@ -320,7 +371,15 @@
   <div id="pantalla-final">
     <div id="contenedor-media-final">
       <img id="foto-final" referrerpolicy="no-referrer" alt="Recuerdo">
-      <iframe id="video-final" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+      <div id="caja-video-limpio">
+        <video id="video-nativo" loop playsinline webkit-playsinline preload="metadata"></video>
+        <button id="btn-play-unico" aria-label="Reproducir vídeo">
+          <svg viewBox="0 0 24 24">
+            <path d="M8 5v14l11-7z"/>
+          </svg>
+        </button>
+      </div>
+      <iframe id="video-fallback" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
     </div>
     <div id="barra-fecha">
       <span id="texto-fecha"></span>
@@ -394,6 +453,11 @@
         thumbPrimaria: "https://drive.google.com/thumbnail?id=" + fileId + "&sz=w400",
         thumbRespaldo: "https://lh3.googleusercontent.com/d/" + fileId + "=w400",
         fullImgUrl: "https://lh3.googleusercontent.com/d/" + fileId + "=s0",
+        videoStreams: [
+          "https://lh3.googleusercontent.com/d/" + fileId + "=m22",
+          "https://lh3.googleusercontent.com/d/" + fileId + "=m18",
+          "https://drive.usercontent.google.com/download?id=" + fileId + "&export=download&confirm=t"
+        ],
         previewUrl: "https://drive.google.com/file/d/" + fileId + "/preview"
       };
     }
@@ -443,29 +507,69 @@
 
     // Preparar contenido final en segundo plano
     const fotoFinal = document.getElementById('foto-final');
-    const videoFinal = document.getElementById('video-final');
+    const cajaVideoLimpio = document.getElementById('caja-video-limpio');
+    const videoNativo = document.getElementById('video-nativo');
+    const btnPlayUnico = document.getElementById('btn-play-unico');
+    const videoFallback = document.getElementById('video-fallback');
     const textoFecha = document.getElementById('texto-fecha');
 
     textoFecha.textContent = ganador.fecha;
+
     if (ganador.esVideo) {
-      videoFinal.src = ganador.previewUrl;
-      videoFinal.style.display = 'block';
+      cajaVideoLimpio.style.display = 'flex';
+      videoNativo.poster = ganador.fullImgUrl;
+
+      let intentoStream = 0;
+      videoNativo.onerror = function() {
+        intentoStream++;
+        if (intentoStream < ganador.videoStreams.length) {
+          videoNativo.src = ganador.videoStreams[intentoStream];
+        } else {
+          // Respaldo automático si algún dispositivo bloquea el stream directo
+          cajaVideoLimpio.style.display = 'none';
+          videoFallback.src = ganador.previewUrl;
+          videoFallback.style.display = 'block';
+        }
+      };
+      videoNativo.src = ganador.videoStreams[0];
+
+      function reproducirVideoLimpio() {
+        videoNativo.muted = false;
+        videoNativo.play().then(() => {
+          btnPlayUnico.classList.add('oculto');
+        }).catch(() => {
+          videoNativo.muted = true;
+          videoNativo.play().then(() => {
+            btnPlayUnico.classList.add('oculto');
+          }).catch(() => {});
+        });
+      }
+
+      btnPlayUnico.addEventListener('click', (e) => {
+        e.stopPropagation();
+        reproducirVideoLimpio();
+      });
+
+      videoNativo.addEventListener('click', () => {
+        if (videoNativo.paused) {
+          reproducirVideoLimpio();
+        } else {
+          videoNativo.pause();
+          btnPlayUnico.classList.remove('oculto');
+        }
+      });
     } else {
       fotoFinal.src = ganador.fullImgUrl;
       fotoFinal.style.display = 'block';
     }
 
-    // Construir ruleta con cartas extra a izquierda y derecha para evitar bordes negros
+    // Construir ruleta con 10 cartas extra a cada lado para cubrir pantallas anchas sin huecos
     const cintaRuleta = document.getElementById('cinta-ruleta');
-    const BUFFER_LADOS = 3;
+    const BUFFER_LADOS = 10;
     const PASOS_GIRO = 20;
     const INDICE_INICIO = BUFFER_LADOS;
     const INDICE_FINAL = BUFFER_LADOS + PASOS_GIRO;
     const TOTAL_CARTAS = INDICE_FINAL + 1 + BUFFER_LADOS;
-
-    const ANCHO_CARTA = 196;
-    const GAP_CARTA = 18;
-    const PASO_CARTA = ANCHO_CARTA + GAP_CARTA;
 
     const indicesRuleta = [];
     for (let i = 0; i < TOTAL_CARTAS; i++) {
@@ -480,6 +584,7 @@
       }
     }
 
+    const cartasDOM = [];
     indicesRuleta.forEach((idx) => {
       const item = parsearItem(urls[idx]);
       const carta = document.createElement('div');
@@ -509,15 +614,17 @@
 
       carta.appendChild(img);
       cintaRuleta.appendChild(carta);
+      cartasDOM.push(carta);
     });
 
-    function calcularDesplazamiento(indiceCarta) {
-      const centroPantalla = window.innerWidth / 2;
-      const centroCarta = indiceCarta * PASO_CARTA + ANCHO_CARTA / 2;
+    function calcularDesplazamientoExacto(indiceCarta) {
+      const carta = cartasDOM[indiceCarta];
+      const centroPantalla = document.documentElement.clientWidth / 2;
+      const centroCarta = carta.offsetLeft + carta.offsetWidth / 2;
       return centroPantalla - centroCarta;
     }
 
-    cintaRuleta.style.transform = `translateX(${calcularDesplazamiento(INDICE_INICIO)}px)`;
+    cintaRuleta.style.transform = `translateX(${calcularDesplazamientoExacto(INDICE_INICIO)}px)`;
 
     // Secuencia animada al pulsar el corazón
     const btnCorazon = document.getElementById('btn-corazon');
@@ -532,44 +639,66 @@
       if (iniciado) return;
       iniciado = true;
 
-      // Paso 1: El corazón se expande mientras la portada y el propio corazón se disuelven al negro
-      btnCorazon.classList.add('expandiendo');
-      pantallaCorazon.classList.add('desvanecer');
+      const transformActual = getComputedStyle(btnCorazon).transform;
+      const sinFoto = contenedorPortada.classList.contains('sin-foto');
+      const destinoZoom = sinFoto ? 'scale(32)' : 'translate(-50%, -50%) scale(32)';
 
-      // Paso 2: Ya en negro puro, aparece el mensaje en mayúsculas
-      setTimeout(() => {
-        pantallaCorazon.style.display = 'none';
-        textoMensaje.classList.add('mostrar');
-      }, 850);
+      btnCorazon.style.animation = 'none';
+      btnCorazon.style.transform = transformActual === 'none' ? 'translate(-50%, -50%) scale(1)' : transformActual;
 
-      // Paso 3: Se oculta el mensaje y gira la ruleta
-      setTimeout(() => {
-        textoMensaje.classList.remove('mostrar');
-      }, 3000);
+      // Paso 1: Zoom fluido del corazón hasta cubrir toda la pantalla
+      const animZoom = btnCorazon.animate(
+        [
+          { transform: btnCorazon.style.transform },
+          { transform: destinoZoom }
+        ],
+        {
+          duration: 1050,
+          easing: 'cubic-bezier(0.32, 0, 0.2, 1)',
+          fill: 'forwards'
+        }
+      );
 
-      setTimeout(() => {
-        pantallaRuleta.classList.add('visible');
+      // Paso 2: Se funde suavemente a negro y aparece el mensaje
+      animZoom.onfinish = () => {
+        pantallaCorazon.classList.add('ocultar');
 
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            cintaRuleta.style.transition = 'transform 4.2s cubic-bezier(0.1, 0.88, 0.2, 1)';
-            cintaRuleta.style.transform = `translateX(${calcularDesplazamiento(INDICE_FINAL)}px)`;
-          });
-        });
-      }, 3650);
-
-      // Paso 4: Se detiene la ruleta y se amplía el recuerdo con la fecha abajo
-      setTimeout(() => {
-        pantallaFinal.classList.add('visible');
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            pantallaFinal.classList.add('ampliado');
-          });
-        });
         setTimeout(() => {
-          pantallaRuleta.style.display = 'none';
-        }, 500);
-      }, 8100);
+          pantallaCorazon.style.display = 'none';
+          textoMensaje.classList.add('mostrar');
+        }, 550);
+
+        // Paso 3: Se oculta el mensaje y gira la ruleta centrada
+        setTimeout(() => {
+          textoMensaje.classList.remove('mostrar');
+        }, 2700);
+
+        setTimeout(() => {
+          pantallaRuleta.classList.add('visible');
+          cintaRuleta.style.transition = 'none';
+          cintaRuleta.style.transform = `translateX(${calcularDesplazamientoExacto(INDICE_INICIO)}px)`;
+
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              cintaRuleta.style.transition = 'transform 4.2s cubic-bezier(0.1, 0.88, 0.2, 1)';
+              cintaRuleta.style.transform = `translateX(${calcularDesplazamientoExacto(INDICE_FINAL)}px)`;
+            });
+          });
+        }, 3350);
+
+        // Paso 4: Se detiene la ruleta y se amplía el recuerdo con la fecha abajo
+        setTimeout(() => {
+          pantallaFinal.classList.add('visible');
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              pantallaFinal.classList.add('ampliado');
+            });
+          });
+          setTimeout(() => {
+            pantallaRuleta.style.display = 'none';
+          }, 500);
+        }, 7800);
+      };
     });
   </script>
 </body>
