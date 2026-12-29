@@ -22,7 +22,7 @@
       -webkit-user-select: none;
     }
 
-    /* 1. PANTALLA INICIAL CON PORTADA Y CORAZÓN */
+    /* 1. PANTALLA INICIAL CON PORTADA Y CORAZÓN (capa superior que se disuelve a negro) */
     #pantalla-corazon {
       position: fixed;
       inset: 0;
@@ -30,9 +30,14 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      z-index: 40;
+      z-index: 55;
       overflow: hidden;
-      transition: opacity 0.6s ease;
+      transition: opacity 0.85s ease;
+    }
+
+    #pantalla-corazon.desvanecer {
+      opacity: 0;
+      pointer-events: none;
     }
 
     #contenedor-portada {
@@ -50,6 +55,11 @@
       max-height: 100vh;
       width: auto;
       height: auto;
+      transition: opacity 0.45s ease;
+    }
+
+    #pantalla-corazon.desvanecer #img-portada {
+      opacity: 0;
     }
 
     #btn-corazon {
@@ -69,7 +79,7 @@
       justify-content: center;
       align-items: center;
       animation: latido-superpuesto 1.6s infinite ease-in-out;
-      z-index: 45;
+      z-index: 56;
       transform-origin: center center;
     }
 
@@ -81,11 +91,11 @@
       filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.2));
     }
 
-    /* Expansión suave del corazón sin fogonazo */
+    /* Se expande hacia los bordes disolviéndose en negro sin cegar la pantalla */
     #btn-corazon.expandiendo {
       animation: none !important;
-      transition: transform 0.9s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.45s ease 0.45s;
-      transform: translate(-50%, -50%) scale(28) !important;
+      transition: transform 0.85s cubic-bezier(0.25, 0.8, 0.25, 1), opacity 0.75s ease-out;
+      transform: translate(-50%, -50%) scale(16) !important;
       opacity: 0;
     }
 
@@ -97,7 +107,7 @@
       animation: latido-centro 1.6s infinite ease-in-out;
     }
     #contenedor-portada.sin-foto #btn-corazon.expandiendo {
-      transform: scale(28) !important;
+      transform: scale(16) !important;
       opacity: 0;
     }
 
@@ -111,7 +121,7 @@
       50% { transform: scale(1.12); }
     }
 
-    /* 2. PANTALLA NEGRA CON TEXTO EN MAYÚSCULAS */
+    /* 2. PANTALLA NEGRA CON TEXTO EN MAYÚSCULAS (ya negra debajo para evitar destellos) */
     #pantalla-mensaje {
       position: fixed;
       inset: 0;
@@ -122,13 +132,7 @@
       padding: 32px;
       text-align: center;
       z-index: 50;
-      opacity: 0;
       pointer-events: none;
-      transition: opacity 0.65s ease;
-    }
-
-    #pantalla-mensaje.visible {
-      opacity: 1;
     }
 
     #texto-mensaje {
@@ -518,7 +522,6 @@
     // Secuencia animada al pulsar el corazón
     const btnCorazon = document.getElementById('btn-corazon');
     const pantallaCorazon = document.getElementById('pantalla-corazon');
-    const pantallaMensaje = document.getElementById('pantalla-mensaje');
     const textoMensaje = document.getElementById('texto-mensaje');
     const pantallaRuleta = document.getElementById('pantalla-ruleta');
     const pantallaFinal = document.getElementById('pantalla-final');
@@ -529,17 +532,15 @@
       if (iniciado) return;
       iniciado = true;
 
-      // Paso 1: El corazón crece y se funde suavemente hacia negro sin fogonazo
+      // Paso 1: El corazón se expande mientras la portada y el propio corazón se disuelven al negro
       btnCorazon.classList.add('expandiendo');
+      pantallaCorazon.classList.add('desvanecer');
 
-      // Paso 2: Aparece el mensaje en mayúsculas
+      // Paso 2: Ya en negro puro, aparece el mensaje en mayúsculas
       setTimeout(() => {
-        pantallaMensaje.classList.add('visible');
-        setTimeout(() => {
-          pantallaCorazon.style.display = 'none';
-          textoMensaje.classList.add('mostrar');
-        }, 250);
-      }, 650);
+        pantallaCorazon.style.display = 'none';
+        textoMensaje.classList.add('mostrar');
+      }, 850);
 
       // Paso 3: Se oculta el mensaje y gira la ruleta
       setTimeout(() => {
@@ -548,7 +549,6 @@
 
       setTimeout(() => {
         pantallaRuleta.classList.add('visible');
-        pantallaMensaje.classList.remove('visible');
 
         requestAnimationFrame(() => {
           requestAnimationFrame(() => {
